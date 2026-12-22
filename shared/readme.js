@@ -47,7 +47,7 @@ export function readmeDoc(source, header) {
 }
 
 export function readmePage(h) {
-  const st = { accent: '#2f5bd3', top: '4px solid #2f5bd3', font: 'system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif', mono: 'ui-monospace, Consolas, monospace', ...(h.style || {}) };
+  const st = { accent: '#2f5bd3', top: '4px solid #2f5bd3', font: 'system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif', mono: 'ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace', ...(h.style || {}) };
   const facts = (h.facts || []).filter(([, v]) => v != null && v !== '');
   const links = (h.links || []).filter(([, u]) => u);
   return `<!doctype html><html><head><meta charset="utf-8">${h.base ? `<base href="${esc(h.base)}" target="_blank">` : '<base target="_blank">'}

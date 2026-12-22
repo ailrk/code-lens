@@ -1,0 +1,11 @@
+/* Lua's look, over shared/registry.css */
+:root { --bg: #fff; --panel: #fff; --accent: #000080; --name: #000080; --mark: #dcdcf7;
+  --head: #000080; --head-ink: #fff; --head-dim: #b8b8e6; --head-line: color-mix(in srgb, #fff 12%, #000080);
+  --field: #fff; --field-line: transparent; --button: #fff; --button-ink: #000080; }
+.caption b { color: #fff; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #12121c; --panel: #1a1a28; --ink: #e6e6f0; --dim: #a0a0b8; --line: #2c2c42; --accent: #9a9aff; --name: #9a9aff; --mark: #28285a;
+    --head: #00005a; --head-ink: #e6e6f0; --head-dim: #a0a0b8; --head-line: #2c2c42; --field: #1a1a28; --field-ink: #e6e6f0; --field-line: #2c2c42;
+    --button: #9a9aff; --button-ink: #12121c; }
+  .caption b { color: #9a9aff; }
+}

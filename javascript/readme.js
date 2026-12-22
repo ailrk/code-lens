@@ -28,7 +28,7 @@ export async function readmePage_(meta, readme, base) {
     links: [['npm', `https://www.npmjs.com/package/${meta.name}/v/${meta.version}`], ['Repository', repoUrl(meta.repository)], ['Homepage', meta.homepage]],
     keywords: meta.keywords,
     style: { accent: '#cb3837', top: '4px solid; border-image: linear-gradient(139deg, #fb8817, #ff4b01, #c12127, #e02aff) 1',
-      font: '"Source Sans Pro", "Source Sans 3", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif', mono: '"Fira Mono", Consolas, monospace' },
+      font: '"Source Sans Pro", "Source Sans 3", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif', mono: '"Fira Mono", Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace' },
     body: readme ? marked.parse(readme, { gfm: true }) : '<p class="none">This package has no README.</p>',
   });
 }

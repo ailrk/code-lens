@@ -19,15 +19,19 @@ compiled to WebAssembly and running in the browser.
 | `clojure/` | Clojars | Clojars' search API | the published jar |
 | `php/` | Packagist | Packagist's search API | the GitHub repository at the release's commit |
 | `csharp/` | NuGet | NuGet's search API | the GitHub repository at the commit its `.nuspec` names |
-| `c/` | (none) | a catalog of well-known C and C++ code: Linux, FreeBSD, SDL, SQLite, LLVM…, or any GitHub repository | GitHub, at a tag, one directory of the big ones |
+| `c/` | (none) | a catalog of well-known C and C++ code: Linux, FreeBSD, SDL, SQLite, LLVM…; GitHub's search; any repository | GitHub, at a tag, one directory of the big ones |
+| `swift/` `zig/` `lua/` `nix/` `shell/` `lisp/` `sml/` `proof/` `asm/` | (none a page can read) | the same: a catalog each (Swift's standard library, Ghostty, Neovim plugins, nixpkgs' lib, nvm, SBCL, MLton, Mathlib, Linux's entry code…); GitHub's search for the language; any repository | GitHub, at its default branch or a tag |
 
 Where a registry gives its archive to a web page (npm, PyPI, crates.io, the
 Go proxy, Clojars), the map shows exactly what its package manager
 downloads. Where it doesn't (Hackage, RubyGems, Maven Central, opam, Hex),
 the map shows the package's GitHub repository at the version's tag, or its
 default branch when there is no such tag, and it says so. Packagist and
-NuGet name the exact commit. LuaRocks lets no web page read it at all, so
-Lua has no site.
+NuGet name the exact commit. LuaRocks lets no web page read it at all, and
+Swift, Zig, Nix, shell, the Lisps, Standard ML, the proof assistants and
+assembly have no registry to ask, so those pages, like C's, are a catalog of
+well-known code (`shared/codebases.js`), GitHub's search for the language, and
+any repository pasted as `owner/repo`.
 
 Each page wears its repository's look: npm's stripe, search bar and list,
 Hackage's purple bar and plain table, Stackage's dark Bootstrap navbar (the
@@ -87,6 +91,7 @@ shared/registry.css   that page's layout, in variables a theme sets
 shared/lens.js        the loading screen, and lopan started on a package's files
 shared/files.js       which files a package shows, the size limits, archives as sources
 shared/repo.js        a package's code from GitHub: at a tag, at a commit, a directory
+shared/codebases.js   a language with no registry: a catalog, GitHub's search, any repository
 shared/depsdev.js     versions and repositories from deps.dev
 shared/untar.js       .tar.gz, and shared/unzip.js .zip, unpacked in the browser
 shared/fuzzy.js       fuzzy matching;  fuzzy-worker.js the same, off the page
@@ -101,7 +106,7 @@ test/live.mjs
 Links open packages directly: `javascript/#react@18.2.0`,
 `haskell/#hackage/aeson@2.2.3.0`, `python/#requests@2.32.3`,
 `go/#golang.org/x/net`, `java/#com.google.guava:guava`,
-`c/#torvalds/linux@v6.12:kernel/sched`.
+`c/#torvalds/linux@v6.12:kernel/sched`, `nix/#NixOS/nixpkgs:lib`.
 
 ## What the browser keeps
 
@@ -166,6 +171,8 @@ Make a directory with a registry module that exports `registry` (what
 `{ name, title, link, notes, files: [{ path, size, read }] }`), a
 `main.js` that calls `site(registry)`, a `theme.css` in the registry's look
 over `shared/registry.css`, and an `index.html` that links them (copy one).
+A language with no registry a page can read is a catalog: its module calls
+`codebases()` from `shared/codebases.js` (see `nix/catalog.js`).
 Add the directory to `languages` in `flake.nix`, a card to `index.html`,
 and a test to `test/live.mjs`. Any language lopan reads works; its grammar
 is fetched when a package needs it.

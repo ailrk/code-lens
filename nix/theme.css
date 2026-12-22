@@ -1,0 +1,11 @@
+/* Nix's look, over shared/registry.css */
+:root { --bg: #fff; --panel: #fff; --accent: #4166b0; --name: #4166b0; --mark: #dbe6f8;
+  --head: #fff; --head-ink: #222; --head-dim: #777; --head-line: color-mix(in srgb, #222 12%, #fff);
+  --field: #f2f5fb; --field-line: #d5dff0; --button: #5277c3; --button-ink: #fff; }
+.caption b { color: #5277c3; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14171d; --panel: #1b1f27; --ink: #e4e8ef; --dim: #9ea7b5; --line: #2c3340; --accent: #7ebae4; --name: #7ebae4; --mark: #1f3552;
+    --head: #14171d; --head-ink: #e4e8ef; --head-dim: #9ea7b5; --head-line: #2c3340; --field: #1b1f27; --field-ink: #e4e8ef; --field-line: #2c3340;
+    --button: #7ebae4; --button-ink: #14171d; }
+  .caption b { color: #7ebae4; }
+}

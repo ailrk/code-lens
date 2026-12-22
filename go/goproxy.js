@@ -80,7 +80,7 @@ export const registry = {
         name: mod, version, install: `go get ${mod}@${version}`,
         links: [['pkg.go.dev', `https://pkg.go.dev/${mod}@${version}`], ['Documentation', `https://pkg.go.dev/${mod}@${version}#section-documentation`], gh ? ['Repository', `https://github.com/${gh[1]}/${gh[2]}`] : ['', '']],
         base: gh ? `https://cdn.jsdelivr.net/gh/${gh[1]}/${gh[2]}@${version.replace(/^v/, '')}${gh[3] || ''}/` : '',
-        style: { accent: '#007d9c', top: '4px solid #007d9c', font: 'Roboto, system-ui, -apple-system, "Segoe UI", sans-serif', mono: '"Roboto Mono", ui-monospace, monospace' },
+        style: { accent: '#007d9c', top: '4px solid #007d9c', font: 'Roboto, system-ui, -apple-system, "Segoe UI", sans-serif', mono: '"Roboto Mono", ui-monospace, "DejaVu Sans Mono", "Liberation Mono", monospace' },
       });
       return source;
     },

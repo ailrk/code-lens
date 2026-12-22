@@ -1,0 +1,11 @@
+/* Shell's look, over shared/registry.css */
+:root { --bg: #f7f8f7; --panel: #fff; --accent: #3b8a25; --name: #3b8a25; --mark: #dcefd5;
+  --head: #293137; --head-ink: #fff; --head-dim: #a9b3ba; --head-line: color-mix(in srgb, #fff 12%, #293137);
+  --field: #fff; --field-line: transparent; --button: #4eaa25; --button-ink: #fff; }
+.caption b { color: #7ee05b; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161a1d; --panel: #1e2327; --ink: #e3e7ea; --dim: #9aa4ab; --line: #2d3439; --accent: #7ee05b; --name: #7ee05b; --mark: #24401c;
+    --head: #11161a; --head-ink: #e3e7ea; --head-dim: #9aa4ab; --head-line: #2d3439; --field: #1e2327; --field-ink: #e3e7ea; --field-line: #2d3439;
+    --button: #7ee05b; --button-ink: #161a1d; }
+  .caption b { color: #7ee05b; }
+}

@@ -1,0 +1,11 @@
+/* Assembly's look, over shared/registry.css */
+:root { --bg: #fff; --panel: #fff; --accent: #654ff0; --name: #654ff0; --mark: #e2defd;
+  --head: #fff; --head-ink: #1e1e1e; --head-dim: #777; --head-line: color-mix(in srgb, #1e1e1e 12%, #fff);
+  --field: #f4f3fe; --field-line: #dcd8fb; --button: #654ff0; --button-ink: #fff; }
+.caption b { color: #654ff0; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141320; --panel: #1c1a2b; --ink: #e6e4f2; --dim: #a19dba; --line: #2e2b46; --accent: #9d8fff; --name: #9d8fff; --mark: #2e2766;
+    --head: #141320; --head-ink: #e6e4f2; --head-dim: #a19dba; --head-line: #2e2b46; --field: #1c1a2b; --field-ink: #e6e4f2; --field-line: #2e2b46;
+    --button: #9d8fff; --button-ink: #141320; }
+  .caption b { color: #9d8fff; }
+}

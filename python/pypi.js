@@ -82,7 +82,7 @@ export const registry = {
         facts: [['Version', d.version], ['Requires Python', d.python], ['License', d.license]],
         links: [['PyPI', link], ...Object.entries(d.urlsOf).slice(0, 5), d.home && !Object.values(d.urlsOf).includes(d.home) ? ['Homepage', d.home] : ['', '']],
         readme: d.description ? { text: d.description, format: md || (!rst && /^#|\n#{1,3} /.test(d.description)) ? 'markdown' : 'text' } : null,
-        style: { accent: '#006dad', top: '6px solid #006dad', font: '"Source Sans 3", "Source Sans Pro", Helvetica, Arial, sans-serif', mono: '"Source Code Pro", ui-monospace, monospace' },
+        style: { accent: '#006dad', top: '6px solid #006dad', font: '"Source Sans 3", "Source Sans Pro", Helvetica, Arial, sans-serif', mono: '"Source Code Pro", ui-monospace, "DejaVu Sans Mono", "Liberation Mono", monospace' },
       });
       return source;
     },

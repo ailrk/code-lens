@@ -15,7 +15,9 @@
 //   exact(q)         one package looked up by its exact name: item or null
 //   describe(names)  what some of the names found are: Map name -> text
 //   item(name)       an item for a name from names()
-//   catalog          [item] shown, grouped, while nothing is typed (and searched)
+//   catalog          [item] shown, grouped, while nothing is typed (and searched;
+//                    with remote, its matches come first)
+//   remoteMin        the shortest query remote is asked (a / always is)
 //   versions(name)   [{ label, href }]
 //   route            { parse(r) -> spec | null, open(spec, say) -> source, bad }
 //
@@ -126,16 +128,22 @@ export function site(r) {
     }
   };
 
+  // the catalog, by name and tags (the marks fall on the name); failing that, words in what it is
+  const inCatalog = q => {
+    let found = rank(q, r.catalog, i => `${i.name} ${(i.tags || []).join(' ')}`, SHOWN);
+    if (!found.length) found = r.catalog.filter(i => (i.what || '').toLowerCase().includes(q.toLowerCase())).map(item => ({ item, at: [] }));
+    return found.map(f => [f.item, f.at]);
+  };
+  const repoOf = href => href.split(/[@:]/)[0].toLowerCase();
+
   /* ---- the search: here at once, the registry a moment later ---- */
   let shownExact = null;
   async function local(q, current) {
     if (!q) { idle(); fail(''); return; }
     idle();
     if (r.catalog) {
-      // by name and tags (the marks fall on the name); failing that, words in what it is
-      let found = rank(q, r.catalog, i => `${i.name} ${(i.tags || []).join(' ')}`, SHOWN);
-      if (!found.length) found = r.catalog.filter(i => (i.what || '').toLowerCase().includes(q.toLowerCase())).map(item => ({ item, at: [] }));
-      draw(found.map(f => [f.item, f.at]), found.length, 'in the catalog');
+      const found = inCatalog(q);
+      if (found.length || !r.remote) draw(found, found.length, 'in the catalog');
       return;
     }
     if (!r.names) return;
@@ -150,7 +158,7 @@ export function site(r) {
   async function later(q, current) {
     if (!q) return;
     try {
-      if (r.remote) {
+      if (r.remote && !(r.remoteMin && q.length < r.remoteMin && !q.includes('/'))) {
         const found = await r.remote(q);
         if (!current()) return;
         const low = q.toLowerCase();
@@ -158,7 +166,13 @@ export function site(r) {
         found.forEach((it, i) => { it._i = i; it._t = tier(it); });
         found.sort((a, b) => a._t - b._t || a._i - b._i);
         idle();
-        draw(found.map(it => { const s = score(q, it.name); return [it, s ? s.at : []]; }), found.length, r.where);
+        let items = found.map(it => { const s = score(q, it.name); return [it, s ? s.at : []]; });
+        if (r.catalog) {
+          // the catalog's matches first, then what else the registry found
+          const cat = inCatalog(q), had = new Set(cat.map(([it]) => repoOf(it.href)));
+          items = [...cat, ...items.filter(([it]) => it.pasted || !had.has(repoOf(it.href)))];
+        }
+        draw(items, items.length, r.where);
         fail('');
         return;
       }
@@ -198,7 +212,8 @@ export function site(r) {
   });
 
   const now = onSearch($('q'), local, 0);
-  onSearch($('q'), later, r.remote ? 160 : 280);
+  // a search of GitHub (ten a minute) waits for a pause in the typing
+  onSearch($('q'), later, r.remote ? (r.catalog ? 600 : 160) : 280);
   if (r.token) {
     const token = () => { try { return localStorage.getItem('lens-github-token') || ''; } catch { return ''; } };
     useToken(token);

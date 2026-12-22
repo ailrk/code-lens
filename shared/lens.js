@@ -109,18 +109,19 @@ function runLopan(source, texts, fail) {
       // the grammars of the languages the package has, and no others: each is a
       // module of its own (lopan/grammars/NAME.so), which lopan-ts opens as
       // /lang/NAME.so (lang/frontends says which language is whose)
-      const byExt = {};
-      for (const line of FS.readFile('/lang/frontends', { encoding: 'utf8' }).split('\n')) {
-        const w = line.trim().split(/\s+/), at = w.indexOf('lopan-ts');
-        if (w[0] && !w[0].startsWith('#') && at > 0 && w[at + 1]) byExt[w[0]] = w[at + 1];
-      }
-      const want = new Set();
+      const byExt = {}, frontends = FS.readFile('/lang/frontends', { encoding: 'utf8' }).split('\n');
+      const grammarOf = line => { const w = line.trim().split(/\s+/), at = w.indexOf('lopan-ts'); return w[0] && !w[0].startsWith('#') && at > 0 ? w[at + 1] : ''; };
+      for (const line of frontends) { const g = grammarOf(line); if (g) byExt[line.trim().split(/\s+/)[0]] = g; }
+      const want = new Set(), failed = new Set();
       for (const f of source.files) { const m = /\.([^./]+)$/.exec(f.path); if (m && byExt[m[1]]) want.add(byExt[m[1]]); }
       if (want.size) progress('Fetching the grammars', 0.91, [...want].join(', '));
       await Promise.all([...want].map(g => new Promise(done => {
         FS.createPreloadedFile('/lang', g + '.so', lopanAt() + 'grammars/' + g + '.so' + build, true, false, done,
-                               () => { console.warn('lopan: no grammar for ' + g + ': its files show as text'); done(); });
+                               () => { console.warn('lopan: no grammar for ' + g + ': its files show as text'); failed.add(g); done(); });
       })));
+      // a grammar that would not load is not lopan's to open (it would ask for
+      // it by URL, and wait for ever): its languages are left out, as text
+      if (failed.size) FS.writeFile('/lang/frontends', frontends.filter(l => !failed.has(grammarOf(l))).join('\n'));
       progress('Mapping', 0.92, `${texts.filter(t => t != null).length} files`);
       source.files.forEach((f, i) => {
         const path = dir + '/' + f.path;

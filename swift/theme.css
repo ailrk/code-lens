@@ -1,0 +1,11 @@
+/* Swift's look, over shared/registry.css */
+:root { --bg: #fff; --panel: #fff; --accent: #d9432a; --name: #d9432a; --mark: #fde0da;
+  --head: #fff; --head-ink: #1d1d1f; --head-dim: #86868b; --head-line: color-mix(in srgb, #1d1d1f 12%, #fff);
+  --field: #f5f5f7; --field-line: transparent; --button: #f05138; --button-ink: #fff; }
+.caption b { color: #f05138; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #000; --panel: #161617; --ink: #f5f5f7; --dim: #a1a1a6; --line: #2d2d30; --accent: #ff7a5c; --name: #ff7a5c; --mark: #4a2018;
+    --head: #000; --head-ink: #f5f5f7; --head-dim: #a1a1a6; --head-line: #2d2d30; --field: #161617; --field-ink: #f5f5f7; --field-line: #2d2d30;
+    --button: #ff7a5c; --button-ink: #000; }
+  .caption b { color: #ff7a5c; }
+}

@@ -1,0 +1,11 @@
+/* Zig's look, over shared/registry.css */
+:root { --bg: #fff; --panel: #fff; --accent: #c47b0c; --name: #c47b0c; --mark: #fdebc8;
+  --head: #fff; --head-ink: #121212; --head-dim: #777; --head-line: color-mix(in srgb, #121212 12%, #fff);
+  --field: #f4f4f4; --field-line: transparent; --button: #f7a41d; --button-ink: #121212; }
+.caption b { color: #f7a41d; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #121212; --panel: #1a1a1a; --ink: #e8e8e8; --dim: #a0a0a0; --line: #2e2e2e; --accent: #f7a41d; --name: #f7a41d; --mark: #4a3510;
+    --head: #121212; --head-ink: #e8e8e8; --head-dim: #a0a0a0; --head-line: #2e2e2e; --field: #1a1a1a; --field-ink: #e8e8e8; --field-line: #2e2e2e;
+    --button: #f7a41d; --button-ink: #121212; }
+  .caption b { color: #f7a41d; }
+}

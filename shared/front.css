@@ -38,12 +38,12 @@ body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); }
 .lang:hover h2 { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .lang:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
 .lang .head { display: flex; align-items: baseline; gap: 10px; }
-.glyph { flex: none; width: 1.6em; font: 600 14px/1 var(--mono); color: var(--tone); }
+.glyph { flex: none; width: 2.4em; white-space: nowrap; font: 600 14px/1 var(--mono); color: var(--tone); }
 .lang h2 { font-size: 16px; margin: 0; font-weight: 600; color: var(--tone); display: inline; }
-.chips { display: inline; margin-left: 8px; }
+.chips { display: inline; }
 .chip { font-size: 13px; color: var(--faint); }
 .chip + .chip::before { content: " / "; }
-.lang .head > div { display: flex; align-items: baseline; flex-wrap: wrap; }
+.lang .head > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
 .lang p { margin: 0; color: var(--dim); font-size: 14px; }
 .lang .eg { font: 12.5px var(--mono); color: var(--faint); margin-top: auto; }
 /* each entry's colour is on it (style="--tone: light-dark(…)") */

@@ -22,6 +22,15 @@ import { registry as clojars } from '../clojure/clojars.js';
 import { registry as packagist } from '../php/packagist.js';
 import { registry as nuget } from '../csharp/nuget.js';
 import { registry as catalog } from '../c/catalog.js';
+import { registry as shellCat } from '../shell/catalog.js';
+import { registry as smlCat } from '../sml/catalog.js';
+import { registry as luaCat } from '../lua/catalog.js';
+import { registry as zigCat } from '../zig/catalog.js';
+import { registry as swiftCat } from '../swift/catalog.js';
+import { registry as nixCat } from '../nix/catalog.js';
+import { registry as lispCat } from '../lisp/catalog.js';
+import { registry as proofCat } from '../proof/catalog.js';
+import { registry as asmCat } from '../asm/catalog.js';
 
 // a browser names itself; node does not, and crates.io refuses a request
 // that says nothing about who is asking
@@ -163,6 +172,15 @@ const sites = [
   ['csharp', nuget, 'Newtonsoft.Json', 'Newtonsoft.Json', 'Newtonsoft.Json@13.0.3', /JsonConvert\.cs$/],
   ['c', catalog, null, null, 'madler/zlib@v1.3.1', /^deflate\.c$/],
   ['c-sub', catalog, null, null, 'torvalds/linux@v6.12:kernel/sched', /^core\.c$/],
+  ['shell', shellCat, null, null, 'kward/shunit2', /^shunit2$/],
+  ['sml', smlCat, null, null, 'diku-dk/smlpkg:src', /\.sml$/],
+  ['lua', luaCat, null, null, 'rxi/json.lua', /^json\.lua$/],
+  ['zig', zigCat, null, null, 'Hejsil/zig-clap', /^clap\.zig$/],
+  ['swift', swiftCat, null, null, 'apple/swift-algorithms:Sources', /Chunked\.swift$/],
+  ['nix', nixCat, null, null, 'numtide/flake-utils', /^default\.nix$/],
+  ['lisp', lispCat, null, null, 'edicl/cl-ppcre', /^api\.lisp$/],
+  ['proof', proofCat, null, null, 'uwplse/verdi', /\.v$/],
+  ['asm', asmCat, null, null, 'nanochess/bootOS', /\.asm$/],
 ];
 for (const [key, r, q, name, route, file] of sites) {
   if (!want(key.replace(/-.*/, ''))) continue;
@@ -184,6 +202,13 @@ if (want('java')) await step('java exact', async () => { const it = await maven.
 if (want('python')) await step('python exact', async () => { const it = await pypi.exact('requests'); check('pypi exact lookup', !!(it && it.version && it.what), it && `${it.version} ${it.what}`); });
 if (want('go')) await step('go versions', async () => { const v = await goproxy.versions('github.com/gorilla/mux'); check('go versions', v.some(x => x.label === 'v1.8.1'), v.slice(0, 3).map(x => x.label).join(', ')); });
 if (want('ocaml')) await step('opam names', async () => { const n = await opam.names(); check('opam names', n.length > 3000 && n.includes('lwt'), `${n.length} names`); });
+
+// every catalog entry's link reads back as the same repository, ref and directory
+for (const [key, r] of [['c', catalog], ...Object.entries({ shell: shellCat, sml: smlCat, lua: luaCat, zig: zigCat, swift: swiftCat, nix: nixCat, lisp: lispCat, proof: proofCat, asm: asmCat })]) {
+  if (!want(key)) continue;
+  const bad = r.catalog.filter(i => { const p = r.route.parse(i.href); return !p || `${p.owner}/${p.repo}${p.ref ? '@' + p.ref : ''}${p.sub ? ':' + p.sub : ''}` !== i.href; });
+  check(`${key} catalog links`, !bad.length, bad.length ? bad.map(i => i.href).join(', ') : `${r.catalog.length} entries`);
+}
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');
 process.exit(failed ? 1 : 0);

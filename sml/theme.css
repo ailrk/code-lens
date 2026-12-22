@@ -1,0 +1,11 @@
+/* Standard ML's look, over shared/registry.css */
+:root { --bg: #fdfbf6; --panel: #fff; --accent: #a3271f; --name: #a3271f; --mark: #f3d9d5;
+  --head: #fdfbf6; --head-ink: #2a2420; --head-dim: #8b7f74; --head-line: color-mix(in srgb, #2a2420 12%, #fdfbf6);
+  --field: #fff; --field-line: #d8cfc4; --button: #a3271f; --button-ink: #fff; }
+.caption b { color: #a3271f; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1b1715; --panel: #231e1b; --ink: #ece6df; --dim: #a99d92; --line: #3a322c; --accent: #ef7d72; --name: #ef7d72; --mark: #4a2420;
+    --head: #1b1715; --head-ink: #ece6df; --head-dim: #a99d92; --head-line: #3a322c; --field: #231e1b; --field-ink: #ece6df; --field-line: #3a322c;
+    --button: #ef7d72; --button-ink: #1b1715; }
+  .caption b { color: #ef7d72; }
+}
