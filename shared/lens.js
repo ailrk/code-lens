@@ -135,6 +135,8 @@ function runLopan(source, texts, fail) {
       setTimeout(() => {
         Module.callMain([dir]);
         $('progress').hidden = true;
+        // lopan installs lopanTell as it starts; without it, it never tells the page its places
+        setTimeout(() => { if (!Module.lopanTell) window.dispatchEvent(new Event('lopan-unlinked')); }, 3000);
       }, 30);
     },
     print: t => console.log(t),

@@ -89,6 +89,7 @@ export function makeView(source, origin) {
     const base = active.linked.baseline();
     if (!r || r.state === 'quiet' || !shown) {
       if (base === 'wait') return say('wait', 'Waiting for the map');
+      if (base === 'old') return say('off', 'This lopan can\u2019t link to the docs');
       if (base === 'off') return say('off', 'Not linked to the map', toApi);
       return say('ok', base === 'follows' ? 'Follows the map' : 'Linked to the map');
     }

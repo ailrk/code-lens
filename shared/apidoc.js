@@ -321,7 +321,8 @@ ${list.map(d => block(d, 1)).join('') || '<p class="none">No declarations.</p>'}
     label: 'API',
     api: true,
     needsPlaces: true,
-    async html(p = '', places) {
+    async html(p = '', places, { unlinked } = {}) {
+      if (!places && unlinked) return page(`<p class="waiting">The map on this site is too old to tell the docs what it found, so there is no API to show. A newer build of the site will have it.</p>`);
       if (!places) return page(`<p class="waiting"><span class="spin"></span>Waiting for the map to read the code…</p>`);
       md = await markdown();
       const x = indexed(places);

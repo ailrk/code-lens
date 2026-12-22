@@ -47,6 +47,9 @@ globalThis.addEventListener?.('lopan-places', () => {   // (not in node, where t
   for (const f of subs) f();
 });
 export const placesNow = () => places;
+// a lopan too old to talk to the page (no Module.lopanTell): the places never come
+let unlinked = false;
+globalThis.addEventListener?.('lopan-unlinked', () => { unlinked = true; for (const f of subs) f(); });
 
 // what a place is called, to a reader
 export const nameOf = sel => !sel ? '' : sel.id.includes('#') ? sel.id.slice(sel.id.indexOf('#') + 1).replace(/~\d+/g, '') : sel.id;
@@ -128,9 +131,10 @@ export function linkDoc(doc, frame, { isShown, report, facts = () => null }) {
   }
 
   async function show(p) {
-    if (p === page && frame.srcdoc && (!doc.needsPlaces || shownWith === places)) return;
-    page = p; shownWith = places; current = null;
-    const html = await doc.html(p, places);
+    const with_ = places || (unlinked ? 'unlinked' : null);
+    if (p === page && frame.srcdoc && (!doc.needsPlaces || shownWith === with_)) return;
+    page = p; shownWith = with_; current = null;
+    const html = await doc.html(p, places, { unlinked });
     const loaded = new Promise(r => frame.addEventListener('load', r, { once: true }));
     frame.srcdoc = html;
     await loaded;
@@ -226,7 +230,7 @@ export function linkDoc(doc, frame, { isShown, report, facts = () => null }) {
   }
 
   // what the link is, before anything is selected
-  const baseline = () => !own ? (doc.urlFor ? 'follows' : 'off') : places ? 'ready' : 'wait';
+  const baseline = () => !own ? (doc.urlFor ? 'follows' : 'off') : places ? 'ready' : unlinked ? 'old' : 'wait';
 
   if (own) frame.addEventListener('load', () => { hook(); decorate(); });
   subs.add(async () => {
