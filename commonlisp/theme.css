@@ -1,4 +1,4 @@
-/* Lisp and Scheme's look, over shared/registry.css */
+/* Common Lisp's look, over shared/registry.css */
 :root { --bg: #fff; --panel: #fff; --accent: #3e5ba9; --name: #3e5ba9; --mark: #dfe5f5;
   --head: #fff; --head-ink: #222; --head-dim: #777; --head-line: color-mix(in srgb, #222 12%, #fff);
   --field: #f5f5f5; --field-line: #ddd; --button: #3e5ba9; --button-ink: #fff; }

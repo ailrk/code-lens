@@ -1,4 +1,4 @@
-/* Lean, Agda and Rocq's look, over shared/registry.css */
+/* Lean's look, over shared/registry.css */
 :root { --bg: #fafaf8; --panel: #fff; --accent: #2f6690; --name: #2f6690; --mark: #d9e7f2;
   --head: #fafaf8; --head-ink: #222; --head-dim: #7a7a72; --head-line: color-mix(in srgb, #222 12%, #fafaf8);
   --field: #fff; --field-line: #d8d8d2; --button: #2f6690; --button-ink: #fff; }

@@ -13,14 +13,14 @@ compiled to WebAssembly and running in the browser.
 | `go/` | Go modules | GitHub's repository search; a module path typed whole | the module proxy's zip |
 | `haskell/` | Hackage, Stackage | fuzzy, over every Hackage name or a snapshot's packages; Hoogle adds synopses | the GitHub repository at the version's tag |
 | `ocaml/` | opam | fuzzy, over every package in opam-repository | the GitHub repository at the version's tag |
-| `java/` | Maven Central | a list of well-known artifacts; an exact `group:artifact` (deps.dev) | the GitHub repository at the version's tag |
+| `java/` `kotlin/` `scala/` | Maven Central | a list of well-known artifacts per language; an exact `group:artifact` (deps.dev) | the GitHub repository at the version's tag |
 | `ruby/` | RubyGems | a list of well-known gems; an exact name (deps.dev) | the GitHub repository at the version's tag |
 | `elixir/` | Hex | Hex's search API | the GitHub repository at the release's tag |
 | `clojure/` | Clojars | Clojars' search API | the published jar |
 | `php/` | Packagist | Packagist's search API | the GitHub repository at the release's commit |
 | `csharp/` | NuGet | NuGet's search API | the GitHub repository at the commit its `.nuspec` names |
 | `c/` | (none) | a catalog of well-known C and C++ code: Linux, FreeBSD, SDL, SQLite, LLVM…; GitHub's search; any repository | GitHub, at a tag, one directory of the big ones |
-| `swift/` `zig/` `lua/` `nix/` `shell/` `lisp/` `sml/` `proof/` `asm/` | (none a page can read) | the same: a catalog each (Swift's standard library, Ghostty, Neovim plugins, nixpkgs' lib, nvm, SBCL, MLton, Mathlib, Linux's entry code…); GitHub's search for the language; any repository | GitHub, at its default branch or a tag |
+| `swift/` `zig/` `lua/` `nix/` `shell/` `commonlisp/` `scheme/` `sml/` `lean/` `agda/` `rocq/` `asm/` | (none a page can read) | the same: a catalog each (Swift's standard library, Ghostty, Neovim plugins, nixpkgs' lib, nvm, SBCL, Chez Scheme, MLton, Mathlib, agda-stdlib, CompCert, Linux's entry code…); GitHub's search for the language; any repository | GitHub, at its default branch or a tag |
 
 Where a registry gives its archive to a web page (npm, PyPI, crates.io, the
 Go proxy, Clojars), the map shows exactly what its package manager
@@ -28,8 +28,8 @@ downloads. Where it doesn't (Hackage, RubyGems, Maven Central, opam, Hex),
 the map shows the package's GitHub repository at the version's tag, or its
 default branch when there is no such tag, and it says so. Packagist and
 NuGet name the exact commit. LuaRocks lets no web page read it at all, and
-Swift, Zig, Nix, shell, the Lisps, Standard ML, the proof assistants and
-assembly have no registry to ask, so those pages, like C's, are a catalog of
+Swift, Zig, Nix, shell, Common Lisp, Scheme, Standard ML, Lean, Agda, Rocq
+and assembly have no registry to ask, so those pages, like C's, are a catalog of
 well-known code (`shared/codebases.js`), GitHub's search for the language, and
 any repository pasted as `owner/repo`.
 
@@ -97,6 +97,7 @@ shared/untar.js       .tar.gz, and shared/unzip.js .zip, unpacked in the browser
 shared/fuzzy.js       fuzzy matching;  fuzzy-worker.js the same, off the page
 shared/store.js       IndexedDB, for PyPI's list of names
 shared/recent.js      the packages opened lately
+shared/maven.js       Maven Central, for Java, Kotlin and Scala
 <language>/<registry>.js   what site.js needs to know  (no DOM: test/ runs it in node)
 <language>/theme.css       its registry's look
 javascript/, haskell/      pages of their own (npm.css, haskell.css)
@@ -106,6 +107,7 @@ test/live.mjs
 Links open packages directly: `javascript/#react@18.2.0`,
 `haskell/#hackage/aeson@2.2.3.0`, `python/#requests@2.32.3`,
 `go/#golang.org/x/net`, `java/#com.google.guava:guava`,
+`scala/#org.typelevel:cats-core_3`,
 `c/#torvalds/linux@v6.12:kernel/sched`, `nix/#NixOS/nixpkgs:lib`.
 
 ## What the browser keeps

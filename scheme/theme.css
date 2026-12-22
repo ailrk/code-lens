@@ -1,0 +1,11 @@
+/* Scheme and Racket's look, over shared/registry.css */
+:root { --bg: #fff; --panel: #fff; --accent: #3e5ba9; --name: #3e5ba9; --mark: #dfe5f5;
+  --head: #fff; --head-ink: #222; --head-dim: #777; --head-line: color-mix(in srgb, #222 12%, #fff);
+  --field: #f5f5f5; --field-line: #ddd; --button: #3e5ba9; --button-ink: #fff; }
+.caption b { color: #3e5ba9; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #151619; --panel: #1d1f23; --ink: #e6e6e8; --dim: #a2a3a8; --line: #2f3136; --accent: #8da6ea; --name: #8da6ea; --mark: #25325a;
+    --head: #151619; --head-ink: #e6e6e8; --head-dim: #a2a3a8; --head-line: #2f3136; --field: #1d1f23; --field-ink: #e6e6e8; --field-line: #2f3136;
+    --button: #8da6ea; --button-ink: #151619; }
+  .caption b { color: #8da6ea; }
+}

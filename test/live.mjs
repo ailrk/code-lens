@@ -15,7 +15,9 @@ import { registry as crates } from '../rust/crates.js';
 import { registry as pypi } from '../python/pypi.js';
 import { registry as goproxy } from '../go/goproxy.js';
 import { registry as gems } from '../ruby/gems.js';
-import { registry as maven } from '../java/maven.js';
+import { registry as maven } from '../java/catalog.js';
+import { registry as kotlin } from '../kotlin/catalog.js';
+import { registry as scala } from '../scala/catalog.js';
 import { registry as opam } from '../ocaml/opam.js';
 import { registry as hex } from '../elixir/hex.js';
 import { registry as clojars } from '../clojure/clojars.js';
@@ -28,8 +30,11 @@ import { registry as luaCat } from '../lua/catalog.js';
 import { registry as zigCat } from '../zig/catalog.js';
 import { registry as swiftCat } from '../swift/catalog.js';
 import { registry as nixCat } from '../nix/catalog.js';
-import { registry as lispCat } from '../lisp/catalog.js';
-import { registry as proofCat } from '../proof/catalog.js';
+import { registry as clCat } from '../commonlisp/catalog.js';
+import { registry as schemeCat } from '../scheme/catalog.js';
+import { registry as leanCat } from '../lean/catalog.js';
+import { registry as agdaCat } from '../agda/catalog.js';
+import { registry as rocqCat } from '../rocq/catalog.js';
 import { registry as asmCat } from '../asm/catalog.js';
 
 // a browser names itself; node does not, and crates.io refuses a request
@@ -165,6 +170,8 @@ const sites = [
   ['go', goproxy, null, null, 'github.com/gorilla/mux@v1.8.1', /^mux\.go$/],
   ['ruby', gems, null, null, 'rack@3.1.8', /lib\/rack\.rb$/],
   ['java', maven, null, null, 'com.google.code.gson:gson@2.11.0', /Gson\.java$/],
+  ['kotlin', kotlin, null, null, 'com.github.ajalt.clikt:clikt@5.0.3', /\.kt$/],
+  ['scala', scala, null, null, 'com.github.scopt:scopt_3@4.1.0', /\.scala$/],
   ['ocaml', opam, null, null, 'cmdliner@1.3.0', /cmdliner\.ml$/],
   ['elixir', hex, 'jason', 'jason', 'jason@1.4.4', /lib\/jason\.ex$/],
   ['clojure', clojars, 'compojure', 'compojure', 'compojure@1.7.1', /compojure\/core\.clj$/],
@@ -178,8 +185,11 @@ const sites = [
   ['zig', zigCat, null, null, 'Hejsil/zig-clap', /^clap\.zig$/],
   ['swift', swiftCat, null, null, 'apple/swift-algorithms:Sources', /Chunked\.swift$/],
   ['nix', nixCat, null, null, 'numtide/flake-utils', /^default\.nix$/],
-  ['lisp', lispCat, null, null, 'edicl/cl-ppcre', /^api\.lisp$/],
-  ['proof', proofCat, null, null, 'uwplse/verdi', /\.v$/],
+  ['commonlisp', clCat, null, null, 'edicl/cl-ppcre', /^api\.lisp$/],
+  ['scheme', schemeCat, null, null, 'michaelballantyne/faster-minikanren', /\.scm$/],
+  ['lean', leanCat, null, null, 'leanprover/lean4-cli', /\.lean$/],
+  ['agda', agdaCat, null, null, 'gallais/generic-syntax:src', /\.agda$/],
+  ['rocq', rocqCat, null, null, 'uwplse/verdi', /\.v$/],
   ['asm', asmCat, null, null, 'nanochess/bootOS', /\.asm$/],
 ];
 for (const [key, r, q, name, route, file] of sites) {
@@ -204,7 +214,7 @@ if (want('go')) await step('go versions', async () => { const v = await goproxy.
 if (want('ocaml')) await step('opam names', async () => { const n = await opam.names(); check('opam names', n.length > 3000 && n.includes('lwt'), `${n.length} names`); });
 
 // every catalog entry's link reads back as the same repository, ref and directory
-for (const [key, r] of [['c', catalog], ...Object.entries({ shell: shellCat, sml: smlCat, lua: luaCat, zig: zigCat, swift: swiftCat, nix: nixCat, lisp: lispCat, proof: proofCat, asm: asmCat })]) {
+for (const [key, r] of [['c', catalog], ...Object.entries({ shell: shellCat, sml: smlCat, lua: luaCat, zig: zigCat, swift: swiftCat, nix: nixCat, commonlisp: clCat, scheme: schemeCat, lean: leanCat, agda: agdaCat, rocq: rocqCat, asm: asmCat })]) {
   if (!want(key)) continue;
   const bad = r.catalog.filter(i => { const p = r.route.parse(i.href); return !p || `${p.owner}/${p.repo}${p.ref ? '@' + p.ref : ''}${p.sub ? ':' + p.sub : ''}` !== i.href; });
   check(`${key} catalog links`, !bad.length, bad.length ? bad.map(i => i.href).join(', ') : `${r.catalog.length} entries`);

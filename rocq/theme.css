@@ -1,0 +1,11 @@
+/* Rocq's look, over shared/registry.css */
+:root { --bg: #fafaf8; --panel: #fff; --accent: #0b5e7a; --name: #0b5e7a; --mark: #d3ecf3;
+  --head: #fafaf8; --head-ink: #222; --head-dim: #7a7a72; --head-line: color-mix(in srgb, #222 12%, #fafaf8);
+  --field: #fff; --field-line: #d8d8d2; --button: #0b5e7a; --button-ink: #fff; }
+.caption b { color: #0b5e7a; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14171a; --panel: #1b1f23; --ink: #e4e7ea; --dim: #9da5ad; --line: #2c3238; --accent: #6cc3e0; --name: #6cc3e0; --mark: #123f4d;
+    --head: #14171a; --head-ink: #e4e7ea; --head-dim: #9da5ad; --head-line: #2c3238; --field: #1b1f23; --field-ink: #e4e7ea; --field-line: #2c3238;
+    --button: #6cc3e0; --button-ink: #14171a; }
+  .caption b { color: #6cc3e0; }
+}

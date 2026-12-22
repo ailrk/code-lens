@@ -82,6 +82,7 @@ export function byVersion(a, b) {
   return bp.localeCompare(ap, undefined, { numeric: true });
 }
 
+const BROKEN = ['agda'];
 let build = '';     // ?v=HASH of lopan's files (lopan/lopan.version), so a cached lopan.js never meets a newer lopan.wasm
 
 function runLopan(source, texts, fail) {
@@ -112,8 +113,10 @@ function runLopan(source, texts, fail) {
       const byExt = {}, frontends = FS.readFile('/lang/frontends', { encoding: 'utf8' }).split('\n');
       const grammarOf = line => { const w = line.trim().split(/\s+/), at = w.indexOf('lopan-ts'); return w[0] && !w[0].startsWith('#') && at > 0 ? w[at + 1] : ''; };
       for (const line of frontends) { const g = grammarOf(line); if (g) byExt[line.trim().split(/\s+/)[0]] = g; }
-      const want = new Set(), failed = new Set();
-      for (const f of source.files) { const m = /\.([^./]+)$/.exec(f.path); if (m && byExt[m[1]]) want.add(byExt[m[1]]); }
+      // grammars that load but bring lopan down on their first file (agda's
+      // aborts in tree-sitter: lopan's bug), skipped like those that fail to load
+      const want = new Set(), failed = new Set(BROKEN);
+      for (const f of source.files) { const m = /\.([^./]+)$/.exec(f.path); if (m && byExt[m[1]] && !failed.has(byExt[m[1]])) want.add(byExt[m[1]]); }
       if (want.size) progress('Fetching the grammars', 0.91, [...want].join(', '));
       await Promise.all([...want].map(g => new Promise(done => {
         FS.createPreloadedFile('/lang', g + '.so', lopanAt() + 'grammars/' + g + '.so' + build, true, false, done,

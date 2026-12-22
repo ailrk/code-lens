@@ -1,4 +1,4 @@
-/* Maven Central's look, over shared/registry.css */
+/* Java's look, over shared/registry.css */
 :root { --bg: #f6f8fa; --panel: #fff; --ink: #1b1f3b; --dim: #5c6178; --line: #dde1ea;
   --accent: #1f6fde; --name: #1b1f3b; --head: #1b1f3b; --head-ink: #fff; --head-dim: #aab1d1; --head-line: #10132a;
   --field: #2a2f52; --field-ink: #fff; --field-line: #3a4070; --button: #1f6fde; --button-ink: #fff; --mark: #dbe8fd; --field-radius: 8px; --radius: 8px;

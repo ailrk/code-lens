@@ -17,8 +17,8 @@
       # share one lopan (lopan/ at the top): its WebAssembly reads every
       # language lopan's desktop program reads, each grammar a module of its
       # own, fetched only for a package that has that language.
-      languages = [ "haskell" "javascript" "python" "rust" "go" "ruby" "java" "ocaml" "elixir" "clojure" "php" "csharp" "c"
-        "swift" "zig" "lua" "nix" "shell" "lisp" "sml" "proof" "asm" ];
+      languages = [ "haskell" "javascript" "python" "rust" "go" "ruby" "java" "kotlin" "scala" "ocaml" "elixir" "clojure" "php" "csharp" "c"
+        "swift" "zig" "lua" "nix" "shell" "commonlisp" "scheme" "sml" "lean" "agda" "rocq" "asm" ];
     in
     {
       packages = forAll (pkgs:
