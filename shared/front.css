@@ -44,8 +44,6 @@ body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); }
 .chip { font-size: 13px; color: var(--faint); }
 .chip + .chip::before { content: " / "; }
 .lang .head > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
-.lang p { margin: 0; color: var(--dim); font-size: 14px; }
-.lang .eg { font: 12.5px var(--mono); color: var(--faint); margin-top: auto; }
 /* each entry's colour is on it (style="--tone: light-dark(…)") */
 
 .soon { margin: 14px 0 0; color: var(--faint); font-size: 13.5px; }
