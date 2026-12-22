@@ -67,7 +67,7 @@ details p { margin: 10px 0 0; }
 #detail { color: var(--dim); font: 12px var(--mono); margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---- a package opened: a bar, then its documentation and lopan's map side by side (shared/view.js) ---- */
-#map { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--bg); --doc: 42%; }
+#map { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--bg); --doc: 32%; }
 #bar { flex: none; display: flex; gap: 12px; align-items: center; height: 38px; padding: 0 10px 0 6px; background: var(--panel);
   border-bottom: 1px solid var(--line); color: var(--dim); font: 13px var(--sans); white-space: nowrap; overflow: hidden; z-index: 3; }
 #bar a { color: var(--dim); }

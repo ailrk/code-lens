@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- the hero's motif, for a tab: a package as boxes, one selected, a line to what it uses -->
+  <style>
+    .bg { fill: #fbfaf6; stroke: #6f6a5f; }
+    .box { fill: none; stroke: #6f6a5f; }
+    .sel { fill: #d4e2f3; stroke: #1d6fd1; }
+    .link { fill: none; stroke: #1d6fd1; }
+    .dot { fill: #1d6fd1; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #1c1f23; stroke: #939aa3; }
+      .box { stroke: #939aa3; }
+      .sel { fill: #22374f; stroke: #6cb2ff; }
+      .link { stroke: #6cb2ff; }
+      .dot { fill: #6cb2ff; }
+    }
+  </style>
+  <g stroke-width="2">
+    <rect class="bg" x="1" y="1" width="30" height="30"/>
+    <rect class="sel" x="7" y="7" width="10" height="8"/>
+    <rect class="box" x="21" y="7" width="4" height="6"/>
+    <rect class="box" x="7" y="19" width="18" height="6"/>
+    <path class="link" d="M18 11 C 22 11, 23 13, 23 19"/>
+  </g>
+  <circle class="dot" cx="23" cy="19" r="2.4"/>
+</svg>

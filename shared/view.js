@@ -19,7 +19,9 @@ import { linkDoc, isDecl, placesNow as placesOf } from './link.js';
 import { apiDoc } from './apidoc.js';
 
 const KEY = 'lens-view';
-const saved = () => { try { return { mode: 'split', ratio: 0.42, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { mode: 'split', ratio: 0.42 }; } };
+// the doc's share of the width; 0.42 was the old default, saved by anyone who changed the mode, so it is moved too
+const RATIO = 0.32;
+const saved = () => { try { const v = { mode: 'split', ...JSON.parse(localStorage.getItem(KEY) || '{}') }; if (!v.ratio || v.ratio === 0.42) v.ratio = RATIO; return v; } catch { return { mode: 'split', ratio: RATIO }; } };
 const save = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* no storage */ } };
 
 let pending = 0;
