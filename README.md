@@ -20,7 +20,7 @@ compiled to WebAssembly and running in the browser.
 | `php/` | Packagist | Packagist's search API | the GitHub repository at the release's commit |
 | `csharp/` | NuGet | NuGet's search API | the GitHub repository at the commit its `.nuspec` names |
 | `c/` | (none) | a catalog of well-known C and C++ code: Linux, FreeBSD, SDL, SQLite, LLVM…; GitHub's search; any repository | GitHub, at a tag, one directory of the big ones |
-| `swift/` `zig/` `lua/` `nix/` `shell/` `commonlisp/` `scheme/` `sml/` `lean/` `agda/` `rocq/` `asm/` | (none a page can read) | the same: a catalog each (Swift's standard library, Ghostty, Neovim plugins, nixpkgs' lib, nvm, SBCL, Chez Scheme, MLton, Mathlib, agda-stdlib, CompCert, Linux's entry code…); GitHub's search for the language; any repository | GitHub, at its default branch or a tag |
+| `swift/` `zig/` `lua/` `nix/` `shell/` `commonlisp/` `scheme/` `sml/` `lean/` `rocq/` `asm/` | (none a page can read) | the same: a catalog each (Swift's standard library, Ghostty, Neovim plugins, nixpkgs' lib, nvm, SBCL, Chez Scheme, MLton, Mathlib, CompCert, Linux's entry code…); GitHub's search for the language; any repository | GitHub, at its default branch or a tag |
 
 Where a registry gives its archive to a web page (npm, PyPI, crates.io, the
 Go proxy, Clojars), the map shows exactly what its package manager
@@ -28,8 +28,8 @@ downloads. Where it doesn't (Hackage, RubyGems, Maven Central, opam, Hex),
 the map shows the package's GitHub repository at the version's tag, or its
 default branch when there is no such tag, and it says so. Packagist and
 NuGet name the exact commit. LuaRocks lets no web page read it at all, and
-Swift, Zig, Nix, shell, Common Lisp, Scheme, Standard ML, Lean, Agda, Rocq
-and assembly have no registry to ask, so those pages, like C's, are a catalog of
+Swift, Zig, Nix, shell, Common Lisp, Scheme, Standard ML, Lean, Rocq and
+assembly have no registry to ask, so those pages, like C's, are a catalog of
 well-known code (`shared/codebases.js`), GitHub's search for the language, and
 any repository pasted as `owner/repo`.
 

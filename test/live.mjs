@@ -33,7 +33,6 @@ import { registry as nixCat } from '../nix/catalog.js';
 import { registry as clCat } from '../commonlisp/catalog.js';
 import { registry as schemeCat } from '../scheme/catalog.js';
 import { registry as leanCat } from '../lean/catalog.js';
-import { registry as agdaCat } from '../agda/catalog.js';
 import { registry as rocqCat } from '../rocq/catalog.js';
 import { registry as asmCat } from '../asm/catalog.js';
 
@@ -188,7 +187,6 @@ const sites = [
   ['commonlisp', clCat, null, null, 'edicl/cl-ppcre', /^api\.lisp$/],
   ['scheme', schemeCat, null, null, 'michaelballantyne/faster-minikanren', /\.scm$/],
   ['lean', leanCat, null, null, 'leanprover/lean4-cli', /\.lean$/],
-  ['agda', agdaCat, null, null, 'gallais/generic-syntax:src', /\.agda$/],
   ['rocq', rocqCat, null, null, 'uwplse/verdi', /\.v$/],
   ['asm', asmCat, null, null, 'nanochess/bootOS', /\.asm$/],
 ];
@@ -214,7 +212,7 @@ if (want('go')) await step('go versions', async () => { const v = await goproxy.
 if (want('ocaml')) await step('opam names', async () => { const n = await opam.names(); check('opam names', n.length > 3000 && n.includes('lwt'), `${n.length} names`); });
 
 // every catalog entry's link reads back as the same repository, ref and directory
-for (const [key, r] of [['c', catalog], ...Object.entries({ shell: shellCat, sml: smlCat, lua: luaCat, zig: zigCat, swift: swiftCat, nix: nixCat, commonlisp: clCat, scheme: schemeCat, lean: leanCat, agda: agdaCat, rocq: rocqCat, asm: asmCat })]) {
+for (const [key, r] of [['c', catalog], ...Object.entries({ shell: shellCat, sml: smlCat, lua: luaCat, zig: zigCat, swift: swiftCat, nix: nixCat, commonlisp: clCat, scheme: schemeCat, lean: leanCat, rocq: rocqCat, asm: asmCat })]) {
   if (!want(key)) continue;
   const bad = r.catalog.filter(i => { const p = r.route.parse(i.href); return !p || `${p.owner}/${p.repo}${p.ref ? '@' + p.ref : ''}${p.sub ? ':' + p.sub : ''}` !== i.href; });
   check(`${key} catalog links`, !bad.length, bad.length ? bad.map(i => i.href).join(', ') : `${r.catalog.length} entries`);
