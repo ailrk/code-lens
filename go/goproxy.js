@@ -12,7 +12,7 @@ import { get, kept, byVersion, LensError } from '../shared/lens.js';
 import { fetchZip } from '../shared/unzip.js';
 import { fromArchive } from '../shared/files.js';
 import { github } from '../shared/repo.js';
-import { readmeDoc } from '../shared/readme.js';
+import { goDoc } from './godoc.js';
 
 const PROXY = 'https://proxy.golang.org';
 // the proxy writes capitals as !lower
@@ -74,9 +74,9 @@ export const registry = {
       const prefix = `${mod}@${version}/`;
       const source = fromArchive(entries.map(e => ({ ...e, path: e.path.startsWith(prefix) ? e.path.slice(prefix.length) : e.path })),
         { name: mod.slice(mod.lastIndexOf('/') + 1), title, link: `https://pkg.go.dev/${mod}@${version}`, strip: false });
-      // pkg.go.dev refuses to be shown in a frame: the module's README, made here
+      // pkg.go.dev refuses to be shown in a frame: the module's API, made here from its code (go/godoc.js)
       const gh = /^github\.com\/([\w.-]+)\/([\w.-]+)(\/.*)?$/.exec(mod);
-      source.doc = readmeDoc(source, {
+      source.doc = goDoc(source, {
         name: mod, version, install: `go get ${mod}@${version}`,
         links: [['pkg.go.dev', `https://pkg.go.dev/${mod}@${version}`], ['Documentation', `https://pkg.go.dev/${mod}@${version}#section-documentation`], gh ? ['Repository', `https://github.com/${gh[1]}/${gh[2]}`] : ['', '']],
         base: gh ? `https://cdn.jsdelivr.net/gh/${gh[1]}/${gh[2]}@${version.replace(/^v/, '')}${gh[3] || ''}/` : '',

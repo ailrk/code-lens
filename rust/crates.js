@@ -50,7 +50,10 @@ export const registry = {
       try { entries = await fetchTarGz(`https://static.crates.io/crates/${name}/${name}-${version}.crate`, title, (p, d) => say('Downloading ' + title, p, d)); }
       catch (err) { throw err.status === 404 || err.status === 403 ? new LensError(`crates.io has no ${name} ${version}.`) : err; }
       const source = fromArchive(entries, { name, title, link: `https://crates.io/crates/${name}/${version}` });
-      source.doc = { url: `https://docs.rs/${name}/${version}/`, label: 'docs.rs' };
+      // a place on the map: docs.rs's search for its name (an item's page needs its module, which re-exports hide)
+      const krate = name.replace(/-/g, '_');
+      source.doc = { url: `https://docs.rs/${name}/${version}/`, label: 'docs.rs',
+        urlFor: sel => /^(file|dir)$/.test(sel.kind) || !/^[A-Za-z_]\w*$/.test(sel.name) ? null : `https://docs.rs/${name}/${version}/${krate}/?search=${encodeURIComponent(sel.name)}` };
       return source;
     },
   },

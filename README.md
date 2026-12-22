@@ -41,6 +41,17 @@ and not affiliated with the registry. With the search box empty, a page
 lists the packages opened lately (the last 12, in localStorage, each one
 removable).
 
+Beside the map is the package's documentation, linked to the map both ways
+(`shared/link.js`, through lopan's web build: `Module.lopanTell` and its
+`lopan-places` and `lopan-select` events). Documentation made here (a
+README, or Go's API pages, which `go/godoc.js` makes from the module's
+source because pkg.go.dev refuses to be framed) turns the names and files
+the map has into links that show them on the map, and scrolls to what is
+selected on the map. A registry's own page (docs.rs, Hackage, Stackage,
+javadoc.io) can't be read from here, so only the map steers it: a place
+selected on the map opens its page (docs.rs's search, the Haddock module
+at the name, the Java class).
+
 ## Running it
 
 With `just` (in `nix develop`), or the same through nix:
@@ -98,6 +109,9 @@ shared/fuzzy.js       fuzzy matching;  fuzzy-worker.js the same, off the page
 shared/store.js       IndexedDB, for PyPI's list of names
 shared/recent.js      the packages opened lately
 shared/maven.js       Maven Central, for Java, Kotlin and Scala
+shared/view.js        the documentation beside the map;  link.js the two linked
+shared/readme.js      a README page, made here
+go/godoc.js           a Go package's API page, made from its source
 <language>/<registry>.js   what site.js needs to know  (no DOM: test/ runs it in node)
 <language>/theme.css       its registry's look
 javascript/, haskell/      pages of their own (npm.css, haskell.css)

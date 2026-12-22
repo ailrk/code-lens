@@ -49,7 +49,10 @@ export function maven({ site, title, example, catalog, details = '' }) {
         const at = n => new RegExp(`(^|/)${mod.replace(/[.]/g, '\\.')}/${n}$`);
         const source = await fromRepo(where, { pkg: artifact, version, title: `${artifact} ${version}`, link: `https://central.sonatype.com/artifact/${group}/${artifact}/${version}`,
           find: entries => dirOf(entries, at('pom\\.xml'), at('build\\.gradle(\\.kts)?'), at('build\\.sbt')) }, say);
-        source.doc = { url: `https://javadoc.io/doc/${group}/${artifact}/${version}`, label: title === 'Java' ? 'Javadoc' : 'API docs' };
+        const docs = `https://javadoc.io/doc/${group}/${artifact}/${version}`;
+        source.doc = { url: docs, label: title === 'Java' ? 'Javadoc' : 'API docs',
+          // a place in a Java file: its class's page (a member's anchor needs its parameter types)
+          urlFor: title !== 'Java' ? null : sel => { const m = /(?:^|\/)java\/((?:[a-z_]\w*\/)+[A-Z]\w*)\.java$/.exec(sel.path); return m ? `${docs}/${m[1]}.html` : null; } };
         return source;
       },
     },

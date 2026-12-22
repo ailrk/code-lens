@@ -21,29 +21,37 @@ export function findReadme(files) {
 const formatOf = path => /\.(md|markdown|mdown)$/i.test(path || '') ? 'markdown' : /\.rst$/i.test(path || '') ? 'rst' : /^readme$/i.test(path || '') ? 'markdown' : 'text';
 
 // text in a format: markdown → HTML; anything else, as it is
-async function render(text, format) {
+export async function render(text, format) {
   if (format === 'markdown') { const { marked } = await import(MARKED); return marked.parse(text, { gfm: true }); }
   return `<pre class="plain">${esc(text)}</pre>`;
 }
 
 // header: { name, version, description, install, facts: [[k, v]], links: [[label, url]], keywords,
-//           style: { accent, top (the header's stripe or band), font, mono }, readmeUrl, readme: { text, format } }
+//           style: { accent, top (the header's stripe or band), font, mono }, readmeUrl, readme: { text, format },
+//           css (more of it, for a page made with readmePage) }
 export function readmeDoc(source, header) {
   const file = header.readme ? null : findReadme(source.files);
   return {
     label: 'README',
     html: async () => {
       let text = null, format = 'markdown';
-      if (header.readme) ({ text, format } = header.readme);
-      else if (file) { text = await file.read(); format = formatOf(file.path); }
-      else if (header.readmeUrl) {
-        for (const u of [].concat(header.readmeUrl)) {
-          try { const r = await fetch(u); if (r.ok) { text = await r.text(); format = formatOf(u.slice(u.lastIndexOf('/') + 1)); break; } } catch { /* the next */ }
-        }
-      }
-      return readmePage({ ...header, body: text ? await render(text, format) : '<p class="none">This package has no README.</p>' });
+      const body = await readmeBody(file, header);
+      return readmePage({ ...header, body: body || '<p class="none">This package has no README.</p>' });
     },
   };
+}
+
+// the README as HTML, or '' when there is none
+export async function readmeBody(file, header) {
+  let text = null, format = 'markdown';
+  if (header.readme) ({ text, format } = header.readme);
+  else if (file) { text = await file.read(); format = formatOf(file.path); }
+  else if (header.readmeUrl) {
+    for (const u of [].concat(header.readmeUrl)) {
+      try { const r = await fetch(u); if (r.ok) { text = await r.text(); format = formatOf(u.slice(u.lastIndexOf('/') + 1)); break; } } catch { /* the next */ }
+    }
+  }
+  return text ? render(text, format) : '';
 }
 
 export function readmePage(h) {
@@ -74,13 +82,14 @@ h1.name { font-size: 26px; margin: 0; font-weight: 700; letter-spacing: -.01em; 
 .readme h1 { font-size: 1.7em; } .readme h2 { font-size: 1.4em; } .readme h3 { font-size: 1.15em; }
 .readme img { max-width: 100%; }
 .readme code { font: .88em ${st.mono}; background: #f5f6f7; padding: .15em .35em; border-radius: 3px; }
-.readme pre { background: #f5f6f7; padding: 14px 16px; border-radius: 6px; overflow-x: auto; }
+.readme pre { background: #f5f6f7; padding: 14px 16px; border-radius: 6px; overflow-x: auto; font: 13.5px/1.55 ${st.mono}; }
 .readme pre code { background: none; padding: 0; }
 .readme pre.plain { white-space: pre-wrap; font: 13.5px/1.55 ${st.mono}; }
 .readme table { border-collapse: collapse; display: block; overflow-x: auto; }
 .readme td, .readme th { border: 1px solid #ddd; padding: 6px 12px; }
 .readme blockquote { margin: 0; padding: 0 1em; color: #666; border-left: 4px solid #ddd; }
 .none { color: #6b7079; }
+${h.css || ''}
 </style></head><body>
 <div class="top">
   <h1 class="name">${esc(h.name)}</h1>

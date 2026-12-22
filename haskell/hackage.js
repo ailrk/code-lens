@@ -132,7 +132,17 @@ export async function fromHaskell({ from, snap, pkg, version }, say) {
   // a repository can hold several packages: the directory with this one's .cabal file
   const source = await fromRepo(where, { pkg, version, title, link, find: entries => dirOf(entries, `${pkg}.cabal`, new RegExp(`(^|/)${pkg}/package\\.yaml$`)) }, say);
   // beside the map, the package's own page: Hackage and Stackage let a page show them in a frame
-  source.doc = { url: link, label: from === 'stackage' ? 'Stackage' : 'Hackage' };
+  // a place on the map: its module's Haddock page, at the name (t: a type or class, v: a value)
+  const docs = from === 'stackage' ? `https://www.stackage.org/haddock/${snap}/${pkg}-${version}/` : `${hackage}-${version}/docs/`;
+  source.doc = { url: link, label: from === 'stackage' ? 'Stackage' : 'Hackage', urlFor: sel => {
+    if (!/\.(hs|lhs|hsc|chs)$/.test(sel.path)) return null;
+    const parts = sel.path.replace(/\.\w+$/, '').split('/');
+    let i = parts.length;
+    while (i > 0 && /^[A-Z]/.test(parts[i - 1])) i--;
+    if (i === parts.length) return null;
+    const page = docs + parts.slice(i).join('-') + '.html';
+    return sel.kind === 'file' || !sel.name || sel.name[0] === '@' ? page : `${page}#${/^[A-Z:]/.test(sel.name) ? 't' : 'v'}:${encodeURIComponent(sel.name)}`;
+  } };
   return source;
 }
 

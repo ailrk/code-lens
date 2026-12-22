@@ -9,9 +9,11 @@
 // document), and looks again on every window resize: so whenever the panes
 // change, a resize is sent.
 //
-// source.doc: { url, label } | { html: async () => text, label } | null
+// source.doc: { url, label, urlFor? } | { html: async (page) => text, label, pageOf? } | null
+// (shared/link.js links it to the map, both ways)
 
 import { $, esc } from './lens.js';
+import { linkDoc } from './link.js';
 
 const KEY = 'lens-view';
 const saved = () => { try { return { mode: 'split', ratio: 0.42, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { mode: 'split', ratio: 0.42 }; } };
@@ -56,15 +58,17 @@ export function makeView(source, origin) {
   if (!doc) return;
 
   // the documentation, loaded once it is first shown
+  const f = $('docframe');
+  const linked = linkDoc(doc, f, () => m.dataset.mode === 'split');
   let loaded = false;
   const load = async () => {
     if (loaded) return;
     loaded = true;
-    const f = $('docframe');
     if (doc.url) { f.src = doc.url; return; }
-    // made here from untrusted text: no scripts, no access to this page; links open a new tab
-    f.setAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox');
-    try { f.srcdoc = await doc.html(); }
+    // made here from untrusted text: no scripts of its own (this page reads it,
+    // to link it to the map: shared/link.js); links open a new tab
+    f.setAttribute('sandbox', 'allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+    try { await linked.show(''); }
     catch (err) { f.srcdoc = `<p style="font:14px system-ui;color:#888;padding:20px">The documentation could not be shown: ${esc(err.message)}</p>`; }
   };
   if (m.dataset.mode === 'split') load();
