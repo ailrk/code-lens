@@ -116,8 +116,10 @@ export async function fromRepo(where, { pkg, version, ref, title, link, find = (
     let entries = null;
     try { entries = await fromJsDelivr(where, tag); } catch { /* too big for jsDelivr, or a tag it cannot read: GitHub, below */ }
     if (entries) {
-      const chosen = choose(under(entries, where.sub || find(entries)), reader);
-      return { name: pkg.replace(/[^\w.-]+/g, '-'), title, link, notes: chosen.notes, files: chosen.files };
+      const dir = where.sub || find(entries);
+      const chosen = choose(under(entries, dir), reader);
+      return { name: pkg.replace(/[^\w.-]+/g, '-'), title, link, notes: chosen.notes, files: chosen.files,
+        base: `https://cdn.jsdelivr.net/gh/${name}@${tag}/${dir ? dir + '/' : ''}`, repo: `https://github.com/${name}` };
     }
   }
   // GitHub itself: at the tag when there is one (jsDelivr drops a leading v), else the default branch
@@ -128,8 +130,10 @@ export async function fromRepo(where, { pkg, version, ref, title, link, find = (
     if (!at && version) notes.push(`${name} has no tag for ${version}: this is its ${source.ref} branch, which may differ from the release.`);
     break;
   }
-  const files = under(source.files, where.sub || find(source.files));
-  return { name: pkg.replace(/[^\w.-]+/g, '-'), title, link, notes: [...notes, ...source.notes], files };
+  const dir = where.sub || find(source.files);
+  const files = under(source.files, dir);
+  return { name: pkg.replace(/[^\w.-]+/g, '-'), title, link, notes: [...notes, ...source.notes], files,
+    base: `https://raw.githubusercontent.com/${name}/${encodeURIComponent(source.ref || 'HEAD')}/${dir ? dir + '/' : ''}`, repo: `https://github.com/${name}` };
 }
 
 // A repository, or one directory of it, at a ref (a tag or a branch): one
@@ -145,5 +149,5 @@ export async function fromTree({ owner, repo, ref, sub = '' }, { title, link, na
   const entries = tree.tree.filter(e => e.type === 'blob').map(e => ({ path: e.path, size: e.size || 0, url: base + e.path.split('/').map(encodeURIComponent).join('/') }));
   const chosen = choose(entries, reader);
   if (tree.truncated) chosen.notes.unshift('GitHub cut the file list short: this directory is too big to list in one request.');
-  return { name: name || (sub ? sub.slice(sub.lastIndexOf('/') + 1) : repo), title, link, notes: chosen.notes, files: chosen.files };
+  return { name: name || (sub ? sub.slice(sub.lastIndexOf('/') + 1) : repo), title, link, notes: chosen.notes, files: chosen.files, base, repo: `https://github.com/${owner}/${repo}` };
 }

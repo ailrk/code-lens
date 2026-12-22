@@ -8,6 +8,7 @@
 
 import { get, kept, byVersion, LensError } from '../shared/lens.js';
 import { githubOf, fromRepo, dirOf } from '../shared/repo.js';
+import { readmeDoc } from '../shared/readme.js';
 
 const FLAT = 'https://api.nuget.org/v3-flatcontainer';
 const count = n => n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
@@ -47,8 +48,18 @@ export const registry = {
       const project = /<projectUrl>([^<]+)<\/projectUrl>/i.exec(spec);
       const where = githubOf(url && url[1], project && project[1]);
       if (!where) throw new LensError(`${id} ${version} names no GitHub repository, and a NuGet package holds compiled code, not source.`);
-      return fromRepo(where, { pkg: id, version, ref: commit ? commit[1] : '', title: `${id} ${version}`, link: `https://www.nuget.org/packages/${id}/${version}`,
+      const source = await fromRepo(where, { pkg: id, version, ref: commit ? commit[1] : '', title: `${id} ${version}`, link: `https://www.nuget.org/packages/${id}/${version}`,
         find: entries => dirOf(entries, `${id}.csproj`) }, say);
+      // nuget.org refuses to be shown in a frame: the README (the package's own, else the repository's), made here
+      const tag = (t, x) => { const m = new RegExp(`<${t}>([\\s\\S]*?)</${t}>`, 'i').exec(x); return m ? m[1].trim().replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') : ''; };
+      const root = `https://raw.githubusercontent.com/${where.owner}/${where.repo}/${commit ? commit[1] : 'HEAD'}/`;
+      source.doc = readmeDoc(source, {
+        name: id, version, sub: tag('authors', spec), description: tag('description', spec), install: `dotnet add package ${id} --version ${version}`, base: source.base,
+        links: [['NuGet', `https://www.nuget.org/packages/${id}/${version}`], ['Repository', source.repo], ['Project', project && project[1]]],
+        readmeUrl: [root + 'README.md', root + 'readme.md'],
+        style: { accent: '#0078d4', top: '6px solid #004880', font: '"Segoe UI", Tahoma, Helvetica, Arial, sans-serif' },
+      });
+      return source;
     },
   },
 };

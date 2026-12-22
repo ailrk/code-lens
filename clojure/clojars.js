@@ -8,6 +8,8 @@
 import { get, kept, LensError } from '../shared/lens.js';
 import { fetchZip } from '../shared/unzip.js';
 import { fromArchive } from '../shared/files.js';
+import { githubOf } from '../shared/repo.js';
+import { readmeDoc } from '../shared/readme.js';
 
 const count = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
 const full = (g, a) => g === a ? a : `${g}/${a}`;
@@ -41,8 +43,18 @@ export const registry = {
       const title = `${full(group, name)} ${version}`;
       const url = `https://repo.clojars.org/${group.replace(/\./g, '/')}/${name}/${version}/${name}-${version}.jar`;
       const entries = await fetchZip(url, title, (p, d) => say('Downloading ' + title, p, d));
-      return fromArchive(entries, { name, title, link: `https://clojars.org/${full(group, name)}/versions/${version}`, strip: false,
+      const source = fromArchive(entries, { name, title, link: `https://clojars.org/${full(group, name)}/versions/${version}`, strip: false,
         keep: p => !p.endsWith('.class') && !p.startsWith('META-INF/maven/') });
+      // clojars.org and cljdoc refuse to be shown in a frame: the README (the jar's, else its repository's), made here
+      const scm = a.scm || {}, gh = githubOf(scm.url, a.homepage);
+      const root = gh ? `https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/${scm.tag || 'HEAD'}/` : '';
+      source.doc = readmeDoc(source, {
+        name: full(group, name), version, description: a.description, install: `${full(group, name)} {:mvn/version "${version}"}`, base: root,
+        links: [['Clojars', `https://clojars.org/${full(group, name)}/versions/${version}`], ['cljdoc', `https://cljdoc.org/d/${group}/${name}/${version}`], gh ? ['Repository', `https://github.com/${gh.owner}/${gh.repo}`] : ['', '']],
+        readmeUrl: root ? [root + 'README.md', root + 'README.adoc', root + 'README.org'] : null,
+        style: { accent: '#3c7a1e', top: '6px solid #87cf3e', font: '"PT Sans", "Helvetica Neue", Arial, sans-serif' },
+      });
+      return source;
     },
   },
 };

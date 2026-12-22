@@ -49,7 +49,9 @@ export const registry = {
       let entries;
       try { entries = await fetchTarGz(`https://static.crates.io/crates/${name}/${name}-${version}.crate`, title, (p, d) => say('Downloading ' + title, p, d)); }
       catch (err) { throw err.status === 404 || err.status === 403 ? new LensError(`crates.io has no ${name} ${version}.`) : err; }
-      return fromArchive(entries, { name, title, link: `https://crates.io/crates/${name}/${version}` });
+      const source = fromArchive(entries, { name, title, link: `https://crates.io/crates/${name}/${version}` });
+      source.doc = { url: `https://docs.rs/${name}/${version}/`, label: 'docs.rs' };
+      return source;
     },
   },
 };

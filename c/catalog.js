@@ -8,6 +8,7 @@
 //   #antirez/kilo                          its default branch
 
 import { fromTree } from '../shared/repo.js';
+import { readmeDoc } from '../shared/readme.js';
 
 // [name, what, owner/repo, ref, directory, tags]
 const C = (group, list) => list.map(([name, what, repo, ref, sub, tags]) => ({
@@ -123,8 +124,18 @@ export const registry = {
       const known = catalog.find(i => i.href === `${owner}/${repo}@${ref}${sub ? ':' + sub : ''}`);
       const at = ref || 'HEAD';
       const title = known ? `${known.name} (${ref})` : `${owner}/${repo}${sub ? '/' + sub : ''}${ref ? ' @ ' + ref : ''}`;
-      return fromTree({ owner, repo, ref: at, sub }, { title, link: `https://github.com/${owner}/${repo}/tree/${ref || 'HEAD'}${sub ? '/' + sub : ''}`,
+      const source = await fromTree({ owner, repo, ref: at, sub }, { title, link: `https://github.com/${owner}/${repo}/tree/${ref || 'HEAD'}${sub ? '/' + sub : ''}`,
         name: sub ? sub.slice(sub.lastIndexOf('/') + 1) : repo }, say);
+      // GitHub refuses to be shown in a frame: the README of the directory, else of the repository, made here
+      const root = `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(at)}/`;
+      source.doc = readmeDoc(source, {
+        name: known ? known.name : `${owner}/${repo}`, version: ref, sub: `${owner}/${repo}${sub ? ' · ' + sub : ''}`, description: known && known.what,
+        install: `git clone https://github.com/${owner}/${repo}${ref ? ' --branch ' + ref : ''}`, base: source.base,
+        links: [['GitHub', source.link], ['Repository', `https://github.com/${owner}/${repo}`]],
+        readmeUrl: ['README.md', 'README', 'README.rst', 'README.txt', 'readme.md'].map(f => root + f),
+        style: { accent: '#3f6fb5', top: '4px solid #3f6fb5', font: 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' },
+      });
+      return source;
     },
   },
 };

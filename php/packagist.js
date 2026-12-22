@@ -7,6 +7,7 @@
 
 import { get, kept, byVersion, LensError } from '../shared/lens.js';
 import { githubOf, fromRepo } from '../shared/repo.js';
+import { readmeDoc } from '../shared/readme.js';
 
 const count = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
 const stable = v => !/dev|alpha|beta|rc/i.test(v);
@@ -43,7 +44,14 @@ export const registry = {
       if (!x) throw new LensError(`${name} has no version ${version}.`);
       const where = githubOf(x.url, p.repository);
       if (!where) throw new LensError(`${name} is not on GitHub, which is where the map reads code from.`);
-      return fromRepo(where, { pkg: name, version: x.v, ref: x.ref, title: `${name} ${x.v}`, link: `https://packagist.org/packages/${name}#${x.v}` }, say);
+      const source = await fromRepo(where, { pkg: name, version: x.v, ref: x.ref, title: `${name} ${x.v}`, link: `https://packagist.org/packages/${name}#${x.v}` }, say);
+      // packagist.org refuses to be shown in a frame: the package's README, made here
+      source.doc = readmeDoc(source, {
+        name, version: x.v, description: p.description, install: `composer require ${name}:${x.v.replace(/^v/, '')}`, base: source.base,
+        links: [['Packagist', `https://packagist.org/packages/${name}`], ['Repository', source.repo]],
+        style: { accent: '#e5762a', top: '6px solid #f28d1a', font: '"Open Sans", "Helvetica Neue", Arial, sans-serif' },
+      });
+      return source;
     },
   },
 };

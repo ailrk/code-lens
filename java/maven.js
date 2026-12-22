@@ -57,8 +57,10 @@ export const registry = {
       // the module directory: named after the artifact (or after it less a Scala suffix), with its build file
       const mod = artifact.replace(/_[23](\.\d+)?$/, '');
       const at = n => new RegExp(`(^|/)${mod.replace(/[.]/g, '\\.')}/${n}$`);
-      return fromRepo(where, { pkg: artifact, version, title: `${artifact} ${version}`, link: `https://central.sonatype.com/artifact/${group}/${artifact}/${version}`,
+      const source = await fromRepo(where, { pkg: artifact, version, title: `${artifact} ${version}`, link: `https://central.sonatype.com/artifact/${group}/${artifact}/${version}`,
         find: entries => dirOf(entries, at('pom\\.xml'), at('build\\.gradle(\\.kts)?'), at('build\\.sbt')) }, say);
+      source.doc = { url: `https://javadoc.io/doc/${group}/${artifact}/${version}`, label: 'Javadoc' };
+      return source;
     },
   },
 };

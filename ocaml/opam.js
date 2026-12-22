@@ -65,8 +65,10 @@ export const registry = {
       catch (err) { throw err.status === 404 ? new LensError(`opam has no ${name}.${version}.`) : err; }
       const where = githubOf(opamSrc(text), opamField(text, 'dev-repo'), opamField(text, 'homepage'), opamField(text, 'bug-reports'));
       if (!where) throw new LensError(`${name}.${version} names no GitHub repository in its opam file.`);
-      return fromRepo({ ...where, sub: '' }, { pkg: name, version, title: `${name}.${version}`, link: `https://ocaml.org/p/${name}/${version}`,
+      const source = await fromRepo({ ...where, sub: '' }, { pkg: name, version, title: `${name}.${version}`, link: `https://ocaml.org/p/${name}/${version}`,
         find: entries => { const d = dirOf(entries, `${name}.opam`); return d && !entries.some(e => e.path === 'dune-project') ? d : ''; } }, say);
+      source.doc = { url: `https://ocaml.org/p/${name}/${version}`, label: 'ocaml.org' };
+      return source;
     },
   },
 };

@@ -7,6 +7,7 @@
 
 import { get, kept, LensError } from '../shared/lens.js';
 import { githubOf, fromRepo, dirOf } from '../shared/repo.js';
+import { readmeDoc } from '../shared/readme.js';
 
 const API = 'https://hex.pm/api';
 const count = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
@@ -41,8 +42,15 @@ export const registry = {
       version = version || p.latest;
       const where = githubOf(...p.links);
       if (!where) throw new LensError(`${name} links to no GitHub repository, and Hex does not let a web page download its tarball.`);
-      return fromRepo(where, { pkg: name, version, title: `${name} ${version}`, link: `https://hex.pm/packages/${name}/${version}`,
+      const source = await fromRepo(where, { pkg: name, version, title: `${name} ${version}`, link: `https://hex.pm/packages/${name}/${version}`,
         find: entries => dirOf(entries, new RegExp(`(^|/)${name}/mix\\.exs$`)) }, say);
+      // hex.pm and hexdocs.pm refuse to be shown in a frame: the package's README, made here
+      source.doc = readmeDoc(source, {
+        name, version, description: p.description, install: `{:${name}, "~> ${version}"}`, base: source.base,
+        links: [['Hex', `https://hex.pm/packages/${name}/${version}`], ['HexDocs', `https://hexdocs.pm/${name}/${version}/`], ['Repository', source.repo]],
+        style: { accent: '#6e4a9e', top: '6px solid #4e2a8e', font: 'Lato, system-ui, -apple-system, "Segoe UI", sans-serif' },
+      });
+      return source;
     },
   },
 };

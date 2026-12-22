@@ -13,6 +13,7 @@ import { keptBig } from '../shared/store.js';
 import { fetchTarGz } from '../shared/untar.js';
 import { fetchZip } from '../shared/unzip.js';
 import { fromArchive } from '../shared/files.js';
+import { readmeDoc } from '../shared/readme.js';
 
 const PYPI = 'https://pypi.org';
 const norm = n => n.toLowerCase().replace(/[-_.]+/g, '-');
@@ -21,7 +22,9 @@ const WEEK = 7 * 86400000;
 const info = (name, version) => kept(`pypi:${norm(name)}@${version || ''}`, 600000, async () => {
   const d = await (await get(`${PYPI}/pypi/${encodeURIComponent(name)}${version ? '/' + encodeURIComponent(version) : ''}/json`, name)).json();
   // what the page needs, not every release's files (a big project's JSON is megabytes)
-  return { name: d.info.name, version: d.info.version, summary: d.info.summary || '', urls: d.urls.map(u => ({ url: u.url, packagetype: u.packagetype, filename: u.filename, size: u.size })) };
+  return { name: d.info.name, version: d.info.version, summary: d.info.summary || '', urls: d.urls.map(u => ({ url: u.url, packagetype: u.packagetype, filename: u.filename, size: u.size })),
+    description: d.info.description || '', format: d.info.description_content_type || '', license: d.info.license_expression || (d.info.license || '').split('\n')[0].slice(0, 60),
+    python: d.info.requires_python || '', author: d.info.author || d.info.maintainer || '', urlsOf: d.info.project_urls || {}, home: d.info.home_page || '' };
 });
 
 export const registry = {
@@ -70,7 +73,18 @@ export const registry = {
       const notes = sdist ? [] : ['This release has no source distribution: the map shows its wheel.'];
       const progress = (p, x) => say('Downloading ' + file.filename, p, x);
       const entries = /\.(zip|whl)$/.test(file.filename) ? await fetchZip(file.url, title, progress) : await fetchTarGz(file.url, title, progress);
-      return fromArchive(entries, { name: d.name, title, link, notes, strip: !!sdist });
+      const source = fromArchive(entries, { name: d.name, title, link, notes, strip: !!sdist });
+      // PyPI refuses to be shown in a frame: its page's description (the README), made here
+      const md = /markdown/i.test(d.format), rst = /rst|x-rst/i.test(d.format);
+      source.doc = readmeDoc(source, {
+        name: d.name, version: d.version, sub: [d.license, d.author].filter(Boolean).join(' · '), description: d.summary,
+        install: `pip install ${d.name}==${d.version}`,
+        facts: [['Version', d.version], ['Requires Python', d.python], ['License', d.license]],
+        links: [['PyPI', link], ...Object.entries(d.urlsOf).slice(0, 5), d.home && !Object.values(d.urlsOf).includes(d.home) ? ['Homepage', d.home] : ['', '']],
+        readme: d.description ? { text: d.description, format: md || (!rst && /^#|\n#{1,3} /.test(d.description)) ? 'markdown' : 'text' } : null,
+        style: { accent: '#006dad', top: '6px solid #006dad', font: '"Source Sans 3", "Source Sans Pro", Helvetica, Arial, sans-serif', mono: '"Source Code Pro", ui-monospace, monospace' },
+      });
+      return source;
     },
   },
 };

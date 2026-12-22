@@ -10,6 +10,7 @@
 import { LensError } from '../shared/lens.js';
 import { versions, latest, repoOf } from '../shared/depsdev.js';
 import { fromRepo, dirOf } from '../shared/repo.js';
+import { readmeDoc } from '../shared/readme.js';
 
 const G = (group, list) => list.map(([name, what]) => ({ name, what, href: name, group }));
 const catalog = [
@@ -50,8 +51,15 @@ export const registry = {
       if (!version) throw new LensError(`RubyGems has no gem ${name}.`);
       const where = await repoOf('rubygems', name, version);
       if (!where) throw new LensError(`${name} ${version} names no GitHub repository, and rubygems.org does not let a web page download the gem.`);
-      return fromRepo(where, { pkg: name, version, title: `${name} ${version}`, link: `https://rubygems.org/gems/${name}/versions/${version}`,
+      const source = await fromRepo(where, { pkg: name, version, title: `${name} ${version}`, link: `https://rubygems.org/gems/${name}/versions/${version}`,
         find: entries => dirOf(entries, `${name}.gemspec`) }, say);
+      // rubygems.org refuses to be shown in a frame: the gem's README, made here
+      source.doc = readmeDoc(source, {
+        name, version, install: `gem install ${name} -v ${version}`, base: source.base,
+        links: [['RubyGems', `https://rubygems.org/gems/${name}/versions/${version}`], ['Repository', source.repo], ['Documentation', `https://www.rubydoc.info/gems/${name}/${version}`]],
+        style: { accent: '#e9573f', top: '6px solid #e9573f', font: 'Roboto, "Helvetica Neue", Arial, sans-serif' },
+      });
+      return source;
     },
   },
 };
