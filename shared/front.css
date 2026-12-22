@@ -1,0 +1,61 @@
+/* code-lens's own first page: one card per language. The language pages
+   wear their registries' looks; this one is code-lens's own: quiet neutrals,
+   one ink, and each card in its language's colour. */
+:root {
+  --bg: #f6f6f3; --surface: #fff; --ink: #17191e; --dim: #5f6672; --faint: #8b919b; --line: #e3e3de;
+  --accent: #2f5bd3;
+  --shadow: 0 1px 2px rgb(20 22 28 / .04), 0 8px 24px -12px rgb(20 22 28 / .12);
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f1114; --surface: #171a1f; --ink: #e9ebef; --dim: #a0a7b2; --faint: #6f7783; --line: #262a31;
+    --accent: #7ea2ff; --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 10px 30px -14px rgb(0 0 0 / .6); }
+}
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+
+.front { width: min(920px, 100%); margin: 0 auto; padding: 12vh 24px 48px; }
+
+/* ---- the top: name, what it is, and a little map of what lopan draws ---- */
+.hero { display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center; }
+.hero h1 { font-size: 44px; line-height: 1; letter-spacing: -.035em; font-weight: 700; margin: 0 0 16px; }
+.hero h1 span { color: var(--faint); font-weight: 500; }
+.hero .lead { font-size: 18px; color: var(--dim); margin: 0; max-width: 31em; text-wrap: pretty; }
+.hero .lead a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; text-decoration-thickness: 2px; }
+.hero .lead a:hover { text-decoration-color: var(--accent); }
+.motif { width: 210px; height: auto; display: block; }
+.motif .box { fill: var(--surface); stroke: var(--line); }
+.motif .lvl { fill: color-mix(in srgb, var(--ink) 4%, var(--surface)); }
+.motif .sel { fill: color-mix(in srgb, var(--accent) 16%, var(--surface)); stroke: var(--accent); }
+.motif .link { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; opacity: .85; }
+.motif .dot { fill: var(--accent); }
+@media (max-width: 640px) { .hero { grid-template-columns: 1fr; } .motif { display: none; } .hero h1 { font-size: 36px; } }
+
+/* ---- the languages ---- */
+.section { margin: 64px 0 14px; font: 600 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.langs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.lang { --tone: var(--accent); position: relative; display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 20px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); color: var(--ink);
+  transition: border-color .15s, transform .15s, box-shadow .15s; }
+.lang:hover { text-decoration: none; border-color: color-mix(in srgb, var(--tone) 45%, var(--line)); transform: translateY(-2px);
+  box-shadow: var(--shadow), 0 14px 32px -18px color-mix(in srgb, var(--tone) 60%, transparent); }
+.lang:focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+.lang .head { display: flex; align-items: center; gap: 14px; }
+.glyph { flex: none; width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center;
+  font: 700 18px/1 var(--sans); letter-spacing: -.03em; background: color-mix(in srgb, var(--tone) 14%, var(--surface)); color: var(--tone); }
+.lang h2 { font-size: 19px; letter-spacing: -.015em; margin: 0; font-weight: 650; }
+.chips { display: flex; gap: 6px; margin-top: 3px; }
+.chip { font: 500 12px var(--sans); color: var(--dim); padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.lang p { margin: 0; color: var(--dim); font-size: 14.5px; text-wrap: pretty; }
+.lang .eg { font: 500 12.5px var(--sans); color: var(--faint); display: flex; justify-content: space-between; align-items: center;
+  border-top: 1px dashed var(--line); padding-top: 12px; margin-top: auto; }
+.lang .cta { font: 600 13px var(--sans); color: var(--tone); transition: transform .15s; }
+.lang:hover .cta { transform: translateX(3px); }
+/* each card's colour is on the card (style="--tone: light-dark(…)") */
+
+
+.soon { margin: 14px 2px 0; color: var(--faint); font-size: 13.5px; }
+
+footer { margin: 72px 0 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--faint); font-size: 13px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+footer a { color: var(--dim); }
+footer a:hover { color: var(--ink); }

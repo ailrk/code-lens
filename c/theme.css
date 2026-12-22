@@ -1,0 +1,8 @@
+/* C and C++'s look, over shared/registry.css */
+:root { --bg: #f6f6f3; --panel: #fff; --ink: #17191e; --dim: #5f6672; --line: #e3e3de;
+  --accent: #3f6fb5; --name: #17191e; --head: #f6f6f3; --head-ink: #17191e; --head-dim: #8b919b; --head-line: #e3e3de;
+  --field: #fff; --field-line: #d9d9d3; --button: #17191e; --button-ink: #fff; --mark: #dde7f6; --field-radius: 10px; --radius: 8px;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --head-font: var(--sans); }
+.caption b { color: #3f6fb5; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f1114; --panel: #171a1f; --ink: #e9ebef; --dim: #a0a7b2; --line: #262a31; --accent: #8fb3ef; --name: #e9ebef;
+  --head: #0f1114; --head-ink: #e9ebef; --head-line: #262a31; --field: #171a1f; --field-ink: #e9ebef; --field-line: #30353e; --button: #e9ebef; --button-ink: #0f1114; --mark: #22344f; } .caption b { color: #8fb3ef; } }

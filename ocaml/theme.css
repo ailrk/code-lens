@@ -1,0 +1,8 @@
+/* opam's look, over shared/registry.css */
+:root { --bg: #fff; --panel: #fff; --ink: #1f2937; --dim: #6b7280; --line: #e5e7eb;
+  --accent: #c2410c; --name: #c2410c; --head: #fff; --head-ink: #1f2937; --head-dim: #6b7280; --head-line: #e5e7eb; --head-stripe: 4px solid #ee6a1a;
+  --field: #f9fafb; --field-line: #d1d5db; --button: #ee6a1a; --button-ink: #fff; --mark: #ffe4d1; --field-radius: 8px; --radius: 8px;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --head-font: var(--sans); }
+.caption b { color: #ee6a1a; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111827; --panel: #111827; --ink: #e5e7eb; --dim: #9ca3af; --line: #374151; --accent: #fb923c; --name: #fb923c;
+  --head: #111827; --head-ink: #e5e7eb; --head-line: #374151; --field: #1f2937; --field-ink: #e5e7eb; --field-line: #4b5563; --mark: #5a2a0d; } }

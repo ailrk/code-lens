@@ -1,0 +1,6 @@
+/* Hex's look, over shared/registry.css */
+:root { --bg: #fff; --panel: #fff; --ink: #2d2438; --dim: #6e6578; --line: #e6e1ec;
+  --accent: #6e4a9e; --name: #6e4a9e; --head: #4e2a8e; --head-ink: #fff; --head-dim: #d4c6ea; --head-line: #3b1f6c;
+  --field: #fff; --field-line: transparent; --button: #2d2438; --button-ink: #fff; --mark: #ece3f8; --field-radius: 4px; --radius: 4px;
+  --sans: "Lato", system-ui, -apple-system, "Segoe UI", sans-serif; --head-font: var(--sans); }
+@media (prefers-color-scheme: dark) { :root { --bg: #1a1522; --panel: #211b2b; --ink: #ece7f3; --dim: #a79fb3; --line: #342b42; --accent: #b796e6; --name: #b796e6; --head: #3b1f6c; --mark: #45305f; } }

@@ -1,0 +1,57 @@
+/* npm's look: the coloured stripe on top, a white header with the big grey
+   search field and its black button, results as a plain list with lines
+   between. */
+:root {
+  --bg: #fff; --panel: #fff; --ink: #111; --dim: #707070; --line: #e6e6e6;
+  --accent: #cb3837; --out: #cb3837; --mark: #ffe4e1;
+  --field: #f2f2f2; --button: #231f20; --button-ink: #fff; --head: #fff;
+  --sans: "Source Sans Pro", "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: "Fira Mono", "Andale Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #18181a; --panel: #18181a; --ink: #ededed; --dim: #a0a0a0; --line: #2e2e32; --mark: #5a2321;
+    --field: #26262a; --button: #ededed; --button-ink: #111; --head: #1e1e21; --accent: #ff6b6b; }
+}
+body { font-size: 16px; }
+
+#top { background: var(--head); border-top: 4px solid; border-image: linear-gradient(139deg, #fb8817, #ff4b01, #c12127, #e02aff) 1;
+  border-bottom: 1px solid var(--line); }
+#top .inner { width: min(980px, 100%); margin: 0 auto; padding: 12px 20px; display: flex; gap: 22px; align-items: center; }
+.caption { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; color: var(--ink); }
+.caption:hover { text-decoration: none; }
+.caption b { font-weight: 800; font-size: 22px; letter-spacing: -.02em; color: var(--accent); }
+.caption span { color: var(--dim); font-size: 14px; }
+#top .search { flex: 1; }
+#q { font: 16px var(--sans); padding: 10px 14px 10px 40px; color: var(--ink); background: var(--field) no-repeat 13px 50% / 16px
+  url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23777" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 6 6"/></svg>');
+  border: 2px solid transparent; border-radius: 0; }
+#q:focus { border-color: var(--ink); }
+#top .search button { font: 600 15px var(--sans); padding: 0 24px; background: var(--button); color: var(--button-ink); border: 0; }
+
+.intro { padding: 30px 0 6px; color: var(--dim); max-width: 44em; }
+.intro h1 { font-size: 26px; color: var(--ink); margin: 0 0 6px; font-weight: 700; letter-spacing: -.01em; }
+.intro p { margin: 0; }
+
+#recent { margin: 24px 0 0; }
+#recent .head { font-weight: 700; padding: 0 0 8px; border-bottom: 1px solid var(--line); }
+#recent li { padding: 9px 0; border-bottom: 1px solid var(--line); }
+#recent li b { font-weight: 700; color: var(--ink); }
+#recent li a:hover b { text-decoration: underline; }
+
+#results { margin: 18px 0 0; }
+#results .count { font-weight: 700; padding: 0 0 10px; border-bottom: 1px solid var(--line); color: var(--ink); }
+#results li { border-bottom: 1px solid var(--line); padding: 16px 0; }
+#results .open { color: var(--ink); }
+#results b { font-size: 19px; font-weight: 700; }
+#results .open:hover b { text-decoration: underline; }
+#results .what { color: var(--dim); margin: 2px 0 0; white-space: normal; }
+#results .meta { display: block; color: var(--dim); font-size: 14px; margin: 6px 0 0; }
+#results .meta strong { color: var(--ink); font-weight: 600; }
+#results .kw { display: inline-block; background: var(--field); color: var(--dim); font-size: 13px; padding: 0 7px; margin: 6px 6px 0 0; border-radius: 3px; }
+#results .more { font: 14px var(--sans); background: none; border: 1px solid var(--line); color: var(--dim); padding: 3px 10px; border-radius: 3px; }
+#results .more:hover { color: var(--ink); border-color: var(--dim); }
+#results .versions { padding: 10px 0 0; }
+#results .versions a { color: var(--accent); }
+
+.hint { margin: 22px 0 0; font-size: 15px; }
+.hint a { color: var(--accent); }

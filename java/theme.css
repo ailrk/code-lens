@@ -1,0 +1,6 @@
+/* Maven Central's look, over shared/registry.css */
+:root { --bg: #f6f8fa; --panel: #fff; --ink: #1b1f3b; --dim: #5c6178; --line: #dde1ea;
+  --accent: #1f6fde; --name: #1b1f3b; --head: #1b1f3b; --head-ink: #fff; --head-dim: #aab1d1; --head-line: #10132a;
+  --field: #2a2f52; --field-ink: #fff; --field-line: #3a4070; --button: #1f6fde; --button-ink: #fff; --mark: #dbe8fd; --field-radius: 8px; --radius: 8px;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --head-font: var(--sans); }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f1222; --panel: #171b31; --ink: #e6e8f2; --dim: #9ca2bf; --line: #272c4a; --accent: #6aa6ff; --name: #e6e8f2; --mark: #1f3560; } }

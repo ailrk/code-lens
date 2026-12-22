@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haskell · code-lens</title>
+<meta name="description" content="Search Hackage and Stackage and read any package's code as a map you can pan and zoom, drawn by lopan running in your browser.">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="haskell.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem('lens-haskell-from') === 'stackage' ? 'stackage' : 'hackage'; } catch { document.documentElement.dataset.theme = 'hackage'; }</script>
+</head>
+<body>
+
+<header id="top">
+  <div class="inner">
+    <a class="caption" id="caption" href="../" title="code-lens: every language">code-lens :: [Package]</a>
+    <nav class="tabs" aria-label="Repository">
+      <button type="button" data-from="hackage" aria-pressed="true">Hackage</button>
+      <button type="button" data-from="stackage" aria-pressed="false">Stackage</button>
+    </nav>
+    <select id="snap" aria-label="Snapshot" hidden></select>
+    <form class="search" role="search" onsubmit="event.preventDefault()">
+      <input id="q" type="search" placeholder="Search packages" aria-label="Search packages" autocomplete="off" spellcheck="false" autofocus>
+      <button type="submit">Search</button>
+    </form>
+  </div>
+</header>
+
+<main id="home">
+  <div class="intro" id="intro">
+    <h1 id="headline">Read a Haskell package as a map</h1>
+    <p id="blurb"></p>
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <section id="recent" hidden></section>
+  <ul id="results"></ul>
+  <div id="hint">
+  <p class="hint">Try
+    <a href="#hackage/aeson">aeson</a>,
+    <a href="#hackage/megaparsec">megaparsec</a>,
+    <a href="#hackage/servant-server">servant-server</a>,
+    <a href="#stackage/lts-22.43/optparse-applicative">optparse-applicative in lts-22.43</a>.
+    The search is fuzzy: <code>optapp</code> finds optparse-applicative.</p>
+  <details>
+    <summary>Where the code comes from</summary>
+    <p>Hackage does not let a web page download its archives. The map shows the package's own
+      GitHub repository, named in its <code>.cabal</code> file, at the tag of the version you chose;
+      when the repository has no such tag you get its default branch, and the map says so.
+      Packages kept somewhere other than GitHub cannot be opened.</p>
+    <p>The list of package names, version lists and the list of snapshots are asked of GitHub,
+      which allows 60 anonymous requests an hour from one address, and kept in this browser for a while.
+      A token (no scopes needed) lifts that limit; it is kept in this browser only.</p>
+    <p><input id="token" type="password" placeholder="GitHub token (optional)" autocomplete="off" spellcheck="false"></p>
+  </details>
+  </div>
+</main>
+
+<div id="progress" hidden>
+  <div class="box">
+    <div id="stage"></div>
+    <div class="bar"><div id="fill"></div></div>
+    <div id="detail"></div>
+  </div>
+</div>
+
+<div id="map" hidden></div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

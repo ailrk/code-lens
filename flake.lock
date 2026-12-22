@@ -1,0 +1,48 @@
+{
+  "nodes": {
+    "lopan": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797856279,
+        "narHash": "sha256-7aSNJgaT5HFsT13JWsA7yThxAf/p5de2KauT3jNEUuQ=",
+        "owner": "ailrk",
+        "repo": "lopan",
+        "rev": "e01f8143cf616364e18bccac68d52e0103fdbe2a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ailrk",
+        "repo": "lopan",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "lopan": "lopan",
+        "nixpkgs": "nixpkgs"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

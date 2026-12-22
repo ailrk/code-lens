@@ -1,0 +1,7 @@
+/* Packagist's look, over shared/registry.css */
+:root { --bg: #fff; --panel: #fff; --ink: #333; --dim: #777; --line: #e5e5e5;
+  --accent: #e5762a; --name: #333; --head: #f28d1a; --head-ink: #fff; --head-dim: #fde7cc; --head-line: #d9790f;
+  --field: #fff; --field-line: transparent; --button: #333; --button-ink: #fff; --mark: #fde7cc; --field-radius: 3px; --radius: 3px;
+  --sans: "Open Sans", "Helvetica Neue", Arial, sans-serif; --head-font: var(--sans); }
+#results .open:hover b { color: #e5762a; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1b1b1b; --panel: #222; --ink: #e6e6e6; --dim: #a3a3a3; --line: #333; --name: #e6e6e6; --head: #c76e0b; --mark: #5a3510; } }

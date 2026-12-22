@@ -1,0 +1,7 @@
+/* Clojars's look, over shared/registry.css */
+:root { --bg: #fff; --panel: #fff; --ink: #222; --dim: #666; --line: #e3e3e3;
+  --accent: #3c7a1e; --name: #3c7a1e; --head: #1c1c1c; --head-ink: #fff; --head-dim: #b5d99c; --head-line: #000; --head-stripe: 4px solid #87cf3e;
+  --field: #fff; --field-line: transparent; --button: #87cf3e; --button-ink: #1c1c1c; --mark: #e2f4cf; --field-radius: 3px; --radius: 3px;
+  --sans: "PT Sans", "Helvetica Neue", Arial, sans-serif; --head-font: var(--sans); --size: 16px; }
+.caption b { color: #87cf3e; }
+@media (prefers-color-scheme: dark) { :root { --bg: #161616; --panel: #1d1d1d; --ink: #e6e6e6; --dim: #a3a3a3; --line: #2f2f2f; --accent: #a5e070; --name: #a5e070; --mark: #2d4a17; } }

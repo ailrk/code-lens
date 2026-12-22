@@ -1,0 +1,6 @@
+/* NuGet's look, over shared/registry.css */
+:root { --bg: #fff; --panel: #fff; --ink: #222; --dim: #616161; --line: #e1e1e1;
+  --accent: #0078d4; --name: #0078d4; --head: #004880; --head-ink: #fff; --head-dim: #b3cde3; --head-line: #00365f;
+  --field: #fff; --field-line: transparent; --button: #0078d4; --button-ink: #fff; --mark: #d6eafa; --field-radius: 2px; --radius: 2px;
+  --sans: "Segoe UI", "Segoe UI Web", Tahoma, Helvetica, Arial, sans-serif; --head-font: var(--sans); }
+@media (prefers-color-scheme: dark) { :root { --bg: #1b1b1b; --panel: #232323; --ink: #e6e6e6; --dim: #a6a6a6; --line: #333; --accent: #4aa8ff; --name: #4aa8ff; --head: #00365f; --mark: #103a5c; } }

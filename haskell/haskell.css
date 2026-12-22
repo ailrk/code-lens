@@ -1,0 +1,115 @@
+/* Two looks, as the tab chooses (body data-theme):
+   hackage   the purple bar with its "Name :: [Thing]" caption, PT Sans,
+             plum links, and packages in a plain two-column table
+   stackage  Bootstrap 2's dark "inverse" navbar, Helvetica Neue, #08c
+             links, and a striped table */
+
+/* ---- Hackage ---- */
+[data-theme=hackage] {
+  --bg: #fefefe; --panel: #fefefe; --ink: #333; --dim: #777; --line: #ddd;
+  --accent: #9E358F; --visited: #6F5F9C; --brand: #5E5184; --out: #f44336; --mark: #ece6f6;
+  --sans: "PT Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Cantarell, "Helvetica Neue", sans-serif;
+  --mono: monospace;
+}
+[data-theme=hackage] body { font-size: 17px; line-height: 1.43; }
+@media (prefers-color-scheme: dark) {
+  [data-theme=hackage] { --bg: #333; --panel: #333; --ink: #fefefe; --dim: #aaa; --line: #555; --accent: #EB82DC; --visited: #D5C5FF; --mark: #5a4a7a; }
+}
+[data-theme=hackage] a:visited { color: var(--visited); }
+[data-theme=hackage] #top { background: var(--brand); border-bottom: 5px solid rgba(69, 59, 97, .5); color: #ddd; }
+[data-theme=hackage] #top .inner { width: 100%; padding: 6px 1em; display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: center; }
+[data-theme=hackage] .caption, [data-theme=hackage] .caption:visited { color: #fff; font-weight: bold; font-size: 1.1rem; white-space: nowrap; }
+[data-theme=hackage] .caption:hover { text-decoration: none; }
+[data-theme=hackage] .caption .brandbit { display: none; }
+[data-theme=hackage] #top .search { flex: 0 1 26em; gap: 0; }
+[data-theme=hackage] #q { font: 1rem var(--sans); padding: 2px 8px; border: 1px solid #dcdcdc; border-radius: 0 3px 3px 0; background: #fff; color: #333; order: 2; }
+[data-theme=hackage] #top .search button { font: 1rem var(--sans); padding: 2px 10px; border: 1px solid #dcdcdc; border-right: 0; border-radius: 3px 0 0 3px; background: #eee; color: #333; order: 1; }
+[data-theme=hackage] .tabs { display: flex; gap: 18px; font-size: 1rem; }
+[data-theme=hackage] .tabs button { background: none; border: 0; padding: 0; color: #fff; opacity: .7; }
+[data-theme=hackage] .tabs button[aria-pressed=true] { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+[data-theme=hackage] .intro h1 { color: var(--brand); font-size: 2em; margin: 1.3em 0 .5em; line-height: 1.05; }
+@media (prefers-color-scheme: dark) { [data-theme=hackage] .intro h1, [data-theme=hackage] #recent .head span { color: #a99ad8; } }
+[data-theme=hackage] .intro p { margin: 0 0 .7rem; max-width: 46em; }
+[data-theme=hackage] #recent { margin: 1.2em 0 0; }
+[data-theme=hackage] #recent .head span { color: var(--brand); font-weight: bold; font-size: 1.31em; }
+[data-theme=hackage] #recent ul { margin: .4em 0 0 2em; list-style: disc; }
+[data-theme=hackage] #recent li { display: list-item; }
+[data-theme=hackage] #recent li a, [data-theme=hackage] #recent .when { display: inline; }
+[data-theme=hackage] #recent .when { margin-left: .6em; }
+[data-theme=hackage] #recent li b { font-weight: normal; }
+/* the browse table: name, synopsis */
+[data-theme=hackage] #results { margin: 1em 0 0; }
+[data-theme=hackage] #results .row { display: flex; padding: .25em .5em; border-bottom: 1px solid var(--line); }
+[data-theme=hackage] #results li:nth-child(even) .row { background: color-mix(in srgb, var(--brand) 5%, transparent); }
+[data-theme=hackage] #results .open { display: flex; gap: 1em; align-items: baseline; color: var(--ink); }
+[data-theme=hackage] #results b { flex: 0 0 15em; font-weight: normal; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-theme=hackage] #results .open:hover b { text-decoration: underline; }
+[data-theme=hackage] #results .ver { color: var(--dim); font-size: .85em; flex: none; }
+[data-theme=hackage] #results .what { flex: 1; color: var(--ink); }
+[data-theme=hackage] #results .more { background: none; border: 0; color: var(--accent); font-size: .85em; padding: 0; }
+[data-theme=hackage] #results .more:hover { text-decoration: underline; }
+/* versions, as Hackage's package page lists them */
+[data-theme] #results .versions { display: block; font: inherit; line-height: 1.6; }
+[data-theme] #results .versions a { padding: 0; border: 0; border-radius: 0; white-space: nowrap; }
+[data-theme] #results .versions .label { font-weight: bold; margin-right: .4em; }
+[data-theme] #results .versions .newest { font-weight: bold; }
+[data-theme=hackage] #results .versions { padding: .1em .5em .6em; font-size: .88em; color: var(--ink); }
+[data-theme=hackage] #results .versions .label { color: var(--ink); }
+[data-theme=hackage] #results .count { padding: 0 .5em .3em; color: var(--dim); font-size: .9em; }
+[data-theme=hackage] .hint, [data-theme=hackage] details { font-size: .9em; }
+[data-theme=hackage] .hint { margin: 1.4em 0 0; }
+[data-theme=hackage] #token { border: 1px solid #dcdcdc; border-radius: 3px; }
+
+/* ---- Stackage ---- */
+[data-theme=stackage] {
+  --bg: #fff; --panel: #fff; --ink: #333; --dim: #999; --line: #ddd;
+  --accent: #08c; --hover: #005580; --out: #b94a48; --mark: #fcf8e3;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif; --mono: Monaco, Menlo, Consolas, "Courier New", monospace;
+}
+[data-theme=stackage] body { font-size: 14px; line-height: 20px; }
+@media (prefers-color-scheme: dark) {
+  [data-theme=stackage] { --bg: #1d1f21; --panel: #1d1f21; --ink: #ddd; --dim: #888; --line: #3a3d40; --accent: #3aa8e8; --hover: #7cc7f2; --mark: #4b4420; }
+}
+[data-theme=stackage] a:hover { color: var(--hover); }
+[data-theme=stackage] #top { background: linear-gradient(#222, #111); border-bottom: 1px solid #252525; box-shadow: 0 1px 10px rgba(0, 0, 0, .1); }
+[data-theme=stackage] #top .inner { width: min(940px, 100%); margin: 0 auto; padding: 0 20px; min-height: 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+[data-theme=stackage] .caption, [data-theme=stackage] .caption:visited { color: #fff; font-size: 20px; font-weight: 200; padding: 10px 0; white-space: nowrap; }
+[data-theme=stackage] .caption:hover { color: #fff; text-decoration: none; opacity: .85; }
+[data-theme=stackage] .caption .brandbit { display: none; }
+[data-theme=stackage] .tabs { display: flex; }
+[data-theme=stackage] .tabs button { background: none; border: 0; color: #999; padding: 10px 15px; text-shadow: 0 -1px 0 rgba(0, 0, 0, .25); }
+[data-theme=stackage] .tabs button:hover { color: #fff; }
+[data-theme=stackage] .tabs button[aria-pressed=true] { color: #fff; background: #111; box-shadow: inset 0 3px 8px rgba(0, 0, 0, .125); }
+[data-theme=stackage] #snap { font: 13px var(--sans); height: 28px; padding: 2px 6px; border: 1px solid #111; border-radius: 4px; background: #555; color: #fff; }
+[data-theme=stackage] #top .search { flex: 1 1 16em; margin: 5px 0; }
+[data-theme=stackage] #q { font: 13px var(--sans); height: 28px; padding: 4px 14px; border: 1px solid #111; border-radius: 15px; background: #626262; color: #fff;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .1), 0 1px 0 rgba(255, 255, 255, .15); }
+[data-theme=stackage] #q::placeholder { color: #ccc; }
+[data-theme=stackage] #q:focus { background: #fff; color: #333; }
+[data-theme=stackage] #top .search button { display: none; }
+[data-theme=stackage] #home { width: min(940px, 100%); }
+[data-theme=stackage] .intro { padding: 30px 0 0; }
+[data-theme=stackage] .intro h1 { font-size: 38.5px; line-height: 40px; font-weight: bold; margin: 10px 0 14px; color: var(--ink); }
+[data-theme=stackage] .intro p { font-size: 17.5px; line-height: 27px; font-weight: 200; margin: 0 0 10px; color: var(--ink); max-width: 44em; }
+[data-theme=stackage] #recent { margin: 20px 0 0; }
+[data-theme=stackage] #recent .head span { font-size: 24.5px; line-height: 40px; font-weight: bold; }
+[data-theme=stackage] #recent ul { border-top: 1px solid var(--line); }
+[data-theme=stackage] #recent li { padding: 8px; border-bottom: 1px solid var(--line); }
+[data-theme=stackage] #recent li:nth-child(odd) { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+[data-theme=stackage] #results { margin: 20px 0 0; border-top: 1px solid var(--line); }
+[data-theme=stackage] #results li { border-bottom: 1px solid var(--line); }
+[data-theme=stackage] #results li:nth-child(odd) { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+[data-theme=stackage] #results .row { padding: 8px; }
+[data-theme=stackage] #results .open { display: flex; gap: 14px; align-items: baseline; color: var(--ink); }
+[data-theme=stackage] #results b { color: var(--accent); flex: 0 0 auto; }
+[data-theme=stackage] #results .open:hover b { color: var(--hover); text-decoration: underline; }
+[data-theme=stackage] #results .ver { color: var(--dim); }
+[data-theme=stackage] #results .what { flex: 1; color: var(--dim); }
+[data-theme=stackage] #results .more { font-size: 12px; padding: 2px 10px; border: 1px solid #ccc; border-radius: 4px; color: #333;
+  background: linear-gradient(#fff, #e6e6e6); text-shadow: 0 1px 1px rgba(255, 255, 255, .75); }
+[data-theme=stackage] #results .versions { padding: 0 8px 10px; font-size: 13px; color: var(--dim); }
+[data-theme=stackage] #results .versions .label { display: inline-block; font-size: 10.5px; line-height: 14px; padding: 2px 4px; border-radius: 3px; background: #999; color: #fff; text-transform: uppercase; vertical-align: 1px; }
+[data-theme=stackage] #results .versions .pinned { color: #fff; background: #468847; padding: 1px 6px; border-radius: 3px; font-weight: bold; }
+[data-theme=stackage] #results .count { padding: 8px; color: var(--dim); }
+[data-theme=stackage] .hint { margin: 20px 0 0; }
+[data-theme=stackage] #token { border: 1px solid #ccc; border-radius: 4px; }

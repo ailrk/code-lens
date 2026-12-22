@@ -1,0 +1,6 @@
+/* RubyGems's look, over shared/registry.css */
+:root { --bg: #fff; --panel: #fff; --ink: #141c22; --dim: #6c7378; --line: #e4e6e8;
+  --accent: #e9573f; --name: #e9573f; --head: #e9573f; --head-ink: #fff; --head-dim: #fde1dc; --head-line: #c9442f;
+  --field: #fff; --field-line: transparent; --button: #141c22; --button-ink: #fff; --mark: #fde1dc; --field-radius: 3px; --radius: 3px;
+  --sans: Roboto, "Helvetica Neue", Arial, sans-serif; --head-font: var(--sans); }
+@media (prefers-color-scheme: dark) { :root { --bg: #141c22; --panel: #1b252c; --ink: #e9ecee; --dim: #9ba5ac; --line: #2a353d; --accent: #ff7b63; --name: #ff7b63; --head: #b9412e; --mark: #5a2a22; } }

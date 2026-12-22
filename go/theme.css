@@ -1,0 +1,8 @@
+/* Go modules's look, over shared/registry.css */
+:root { --bg: #fff; --panel: #fff; --ink: #202224; --dim: #6d7072; --line: #dadce0;
+  --accent: #007d9c; --name: #007d9c; --head: #fff; --head-ink: #202224; --head-dim: #6d7072; --head-line: #dadce0;
+  --field: #fff; --field-line: #c6c7c8; --button: #007d9c; --button-ink: #fff; --mark: #d5f1f8; --field-radius: 4px; --radius: 4px;
+  --sans: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; --head-font: var(--sans); --mono: "Roboto Mono", ui-monospace, monospace; }
+.caption b { color: #007d9c; font-style: italic; }
+@media (prefers-color-scheme: dark) { :root { --bg: #212121; --panel: #212121; --ink: #e8eaed; --dim: #9aa0a6; --line: #3c4043; --accent: #4fc3dc; --name: #4fc3dc;
+  --head: #2b2b2b; --head-ink: #e8eaed; --head-line: #3c4043; --field: #303134; --field-ink: #e8eaed; --field-line: #5f6368; --mark: #0d4452; } .caption b { color: #4fc3dc; } }

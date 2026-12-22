@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>code-lens: read any library as a map</title>
+<meta name="description" content="Search a language's package repository and read any library's code as a map you can pan and zoom, drawn by lopan running in your browser.">
+<link rel="stylesheet" href="shared/style.css">
+<link rel="stylesheet" href="shared/front.css">
+</head>
+<body>
+<main class="front">
+  <section class="hero">
+    <div>
+      <h1>code-lens</h1>
+      <p class="lead">Search a language's package repository, pick a library, and read its code as a map you can
+        pan and zoom, from the whole package down to each function and what calls it. Drawn by
+        <a href="https://github.com/ailrk/lopan">lopan</a>, right in your browser.</p>
+    </div>
+    <!-- what lopan draws: a package as nested boxes, one selected, lines to what it uses -->
+    <svg class="motif" viewBox="0 0 210 170" aria-hidden="true">
+      <rect class="box lvl" x="1" y="1" width="208" height="168" rx="10"/>
+      <rect class="box" x="12" y="12" width="98" height="88" rx="6"/>
+      <rect class="box lvl" x="20" y="22" width="38" height="30" rx="4"/>
+      <rect class="box sel" x="64" y="22" width="38" height="30" rx="4"/>
+      <rect class="box lvl" x="20" y="58" width="82" height="34" rx="4"/>
+      <rect class="box" x="120" y="12" width="78" height="56" rx="6"/>
+      <rect class="box lvl" x="128" y="22" width="28" height="38" rx="4"/>
+      <rect class="box lvl" x="162" y="22" width="28" height="18" rx="4"/>
+      <rect class="box lvl" x="162" y="44" width="28" height="16" rx="4"/>
+      <rect class="box" x="12" y="110" width="66" height="48" rx="6"/>
+      <rect class="box lvl" x="20" y="120" width="50" height="30" rx="4"/>
+      <rect class="box" x="88" y="110" width="110" height="48" rx="6"/>
+      <rect class="box lvl" x="96" y="120" width="44" height="30" rx="4"/>
+      <rect class="box lvl" x="146" y="120" width="44" height="30" rx="4"/>
+      <path class="link" d="M102 37 C 120 37, 125 30, 142 30"/>
+      <path class="link" d="M83 52 C 83 90, 110 100, 118 120"/>
+      <path class="link" d="M64 45 C 50 70, 40 100, 45 120"/>
+      <circle class="dot" cx="142" cy="30" r="2.6"/><circle class="dot" cx="118" cy="120" r="2.6"/><circle class="dot" cx="45" cy="120" r="2.6"/>
+    </svg>
+  </section>
+
+  <h2 class="section">Pick a language</h2>
+  <div class="langs">
+    <a class="lang haskell" href="haskell/" style="--tone: light-dark(#6b4fbb, #a98bff)">
+      <div class="head">
+        <span class="glyph">λ</span>
+        <div><h2>Haskell</h2><div class="chips"><span class="chip">Hackage</span><span class="chip">Stackage</span></div></div>
+      </div>
+      <p>Every package on Hackage, or the versions pinned in a Stackage snapshot.</p>
+      <div class="eg"><span>aeson · lens · servant</span><span class="cta">Browse &rarr;</span></div>
+    </a>
+    <a class="lang javascript" href="javascript/" style="--tone: light-dark(#c9302c, #ff7a6e)">
+      <div class="head">
+        <span class="glyph">JS</span>
+        <div><h2>JavaScript</h2><div class="chips"><span class="chip">npm</span></div></div>
+      </div>
+      <p>Any package on npm, exactly as it was published, TypeScript included.</p>
+      <div class="eg"><span>react · express · zod</span><span class="cta">Browse &rarr;</span></div>
+    </a>
+    <a class="lang python" href="python/" style="--tone: light-dark(#2f6fae, #7db4ec)">
+      <div class="head">
+        <span class="glyph">Py</span>
+        <div><h2>Python</h2><div class="chips"><span class="chip">PyPI</span></div></div>
+      </div>
+      <p>Any project on PyPI: its source distribution, unpacked in your browser.</p>
+      <div class="eg"><span>requests · flask · rich</span><span class="cta">Browse &rarr;</span></div>
+    </a>
+    <a class="lang rust" href="rust/" style="--tone: light-dark(#b7410e, #f08b5a)">
+      <div class="head">
+        <span class="glyph">Rs</span>
+        <div><h2>Rust</h2><div class="chips"><span class="chip">crates.io</span></div></div>
+      </div>
+      <p>Any crate on crates.io, exactly as cargo downloads it.</p>
+      <div class="eg"><span>serde · tokio · anyhow</span><span class="cta">Browse &rarr;</span></div>
+    </a>
+    <a class="lang go" href="go/" style="--tone: light-dark(#00838f, #4fd0dc)">
+      <div class="head">
+        <span class="glyph">Go</span>
+        <div><h2>Go</h2><div class="chips"><span class="chip">Go modules</span></div></div>
+      </div>
+      <p>Any Go module, from the module proxy, as go get downloads it.</p>
+      <div class="eg"><span>cobra · mux · x/net</span><span class="cta">Browse &rarr;</span></div>
+    </a>
+    <a class="lang c" href="c/" style="--tone: light-dark(#4a5a73, #a5b4cc)">
+      <div class="head">
+        <span class="glyph">C</span>
+        <div><h2>C and C++</h2><div class="chips"><span class="chip">catalog</span></div></div>
+      </div>
+      <p>Linux, FreeBSD, SDL, SQLite, LLVM and more, at a release, or any GitHub repository.</p>
+      <div class="eg"><span>linux · sqlite · imgui</span><span class="cta">Browse &rarr;</span></div>
+    </a>
+    <a class="lang java" href="java/" style="--tone: light-dark(#c26a12, #f2a25a)">
+      <div class="head">
+        <span class="glyph">Jv</span>
+        <div><h2>Java, Kotlin, Scala</h2><div class="chips"><span class="chip">Maven Central</span></div></div>
+      </div>
+      <p>Libraries on Maven Central, from their repositories at the release.</p>
+      <div class="eg"><span>guava · okhttp · cats</span><span class="cta">Browse &rarr;</span></div>
+    </a>
+    <a class="lang ruby" href="ruby/" style="--tone: light-dark(#c0392b, #ff7a6b)">
+      <div class="head">
+        <span class="glyph">Rb</span>
+        <div><h2>Ruby</h2><div class="chips"><span class="chip">RubyGems</span></div></div>
+      </div>
+      <p>Any gem, from its repository at the version’s tag.</p>
+      <div class="eg"><span>rails · rack · sidekiq</span><span class="cta">Browse &rarr;</span></div>
+    </a>
+    <a class="lang ocaml" href="ocaml/" style="--tone: light-dark(#e2650f, #ff9b55)">
+      <div class="head">
+        <span class="glyph">Ml</span>
+        <div><h2>OCaml</h2><div class="chips"><span class="chip">opam</span></div></div>
+      </div>
+      <p>Every package in opam, from its repository at the version’s tag.</p>
+      <div class="eg"><span>lwt · dune · cmdliner</span><span class="cta">Browse &rarr;</span></div>
+    </a>
+    <a class="lang elixir" href="elixir/" style="--tone: light-dark(#6e4a9e, #b796e6)">
+      <div class="head">
+        <span class="glyph">Ex</span>
+        <div><h2>Elixir</h2><div class="chips"><span class="chip">Hex</span></div></div>
+      </div>
+      <p>Any package on Hex, from its repository at the release.</p>
+      <div class="eg"><span>phoenix · ecto · jason</span><span class="cta">Browse &rarr;</span></div>
+    </a>
+    <a class="lang clojure" href="clojure/" style="--tone: light-dark(#4a8a2a, #93d169)">
+      <div class="head">
+        <span class="glyph">Clj</span>
+        <div><h2>Clojure</h2><div class="chips"><span class="chip">Clojars</span></div></div>
+      </div>
+      <p>Any artifact on Clojars: the jar itself, unpacked.</p>
+      <div class="eg"><span>ring · compojure · re-frame</span><span class="cta">Browse &rarr;</span></div>
+    </a>
+    <a class="lang php" href="php/" style="--tone: light-dark(#6672a8, #a5afe0)">
+      <div class="head">
+        <span class="glyph">PHP</span>
+        <div><h2>PHP</h2><div class="chips"><span class="chip">Packagist</span></div></div>
+      </div>
+      <p>Any package on Packagist, at the exact commit it was released from.</p>
+      <div class="eg"><span>monolog · symfony · guzzle</span><span class="cta">Browse &rarr;</span></div>
+    </a>
+    <a class="lang csharp" href="csharp/" style="--tone: light-dark(#6b3fa0, #b48ce8)">
+      <div class="head">
+        <span class="glyph">C#</span>
+        <div><h2>C#</h2><div class="chips"><span class="chip">NuGet</span></div></div>
+      </div>
+      <p>Any NuGet package’s source, at the commit it was built from.</p>
+      <div class="eg"><span>Newtonsoft.Json · Polly</span><span class="cta">Browse &rarr;</span></div>
+    </a>
+  </div>
+
+  <footer>
+    <span>Nothing is uploaded: packages are fetched and mapped in this tab.</span>
+    <span>Powered by <a href="https://github.com/ailrk/lopan">lopan</a> · <a href="https://github.com/ailrk/code-lens">code-lens on GitHub</a></span>
+  </footer>
+</main>
+</body>
+</html>

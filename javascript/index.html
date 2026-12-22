@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>npm · code-lens</title>
+<meta name="description" content="Search npm and read any package's code as a map you can pan and zoom, drawn by lopan running in your browser.">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="npm.css">
+</head>
+<body>
+
+<header id="top">
+  <div class="inner">
+    <a class="caption" href="../" title="code-lens: every language"><b>code-lens</b><span>for npm</span></a>
+    <form class="search" role="search" onsubmit="event.preventDefault()">
+      <input id="q" type="search" placeholder="Search packages" aria-label="Search npm packages" autocomplete="off" spellcheck="false" autofocus>
+      <button type="submit">Search</button>
+    </form>
+  </div>
+</header>
+
+<main id="home">
+  <div class="intro" id="intro">
+    <h1>Read an npm package as a map</h1>
+    <p>Search npm, pick a package, and its published tarball is unpacked in your browser and drawn by lopan,
+      down to every function and what calls it. Not affiliated with npm.</p>
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <section id="recent" hidden></section>
+  <ul id="results"></ul>
+  <p class="hint" id="hint">Try
+    <a href="#left-pad@1.3.0">left-pad</a>,
+    <a href="#preact">preact</a>,
+    <a href="#express">express</a>,
+    <a href="#zod">zod</a>.
+    A link like <code>#name@version</code> opens that version directly.</p>
+</main>
+
+<div id="progress" hidden>
+  <div class="box">
+    <div id="stage"></div>
+    <div class="bar"><div id="fill"></div></div>
+    <div id="detail"></div>
+  </div>
+</div>
+
+<div id="map" hidden></div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
