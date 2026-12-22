@@ -16,7 +16,9 @@ body { font-size: var(--size); }
 .caption:hover { text-decoration: none; }
 .caption b { font-weight: 800; font-size: 21px; letter-spacing: -.02em; }
 .caption span { color: var(--head-dim); font-size: 14px; }
-#top .search { flex: 1; }
+#top .inner { flex-wrap: wrap; row-gap: 10px; }
+/* beside the caption when there is room, under it on a phone */
+#top .search { flex: 1 1 280px; min-width: 0; }
 #q { font: 15px var(--sans); padding: 9px 13px; color: var(--field-ink); background: var(--field); border: 1px solid var(--field-line);
   border-radius: var(--field-radius) 0 0 var(--field-radius); }
 #q::placeholder { color: color-mix(in srgb, var(--field-ink) 55%, transparent); }

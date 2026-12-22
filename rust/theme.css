@@ -2,6 +2,6 @@
 :root { --bg: #f9f7ec; --panel: #fffdf4; --ink: #1d1d1b; --dim: #5d5a4e; --line: #e2dfcf;
   --accent: #2c6c25; --head: #3b6837; --head-ink: #fff; --head-dim: #d6e4c9; --head-line: #2e5129;
   --field: #fff; --field-line: #2e5129; --button: #f9bb2d; --button-ink: #1d1d1b; --name: #2c6c25; --mark: #fbe7a4;
-  --sans: "Fira Sans", "Fira Sans OT", system-ui, sans-serif; --head-font: var(--sans); --mono: "Fira Mono", ui-monospace, monospace; --field-radius: 8px; }
+  --sans: "Fira Sans", "Fira Sans OT", system-ui, sans-serif; --head-font: var(--sans); --mono: "Fira Mono", ui-monospace, "DejaVu Sans Mono", "Liberation Mono", monospace; --field-radius: 8px; }
 @media (prefers-color-scheme: dark) { :root { --bg: #141710; --panel: #1b1f16; --ink: #ecebe2; --dim: #a7a593; --line: #2d3324;
   --accent: #9fd18f; --name: #9fd18f; --head: #23361f; --field: #1b1f16; --field-ink: #ecebe2; --mark: #4d4222; } }

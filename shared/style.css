@@ -6,7 +6,7 @@
   --bg: #e8e4da; --panel: #fbfaf6; --ink: #23211c; --dim: #6f6a5f; --line: #cfc8b8;
   --out: #c2410c; --accent: #1d6fd1; --mark: color-mix(in srgb, var(--accent) 22%, transparent);
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #121416; --panel: #1c1f23; --ink: #e3e6ea; --dim: #939aa3; --line: #353c45; --out: #ff9a57; --accent: #6cb2ff; }

@@ -2,6 +2,6 @@
 :root { --bg: #fff; --panel: #fff; --ink: #464646; --dim: #6c6c6c; --line: #d3d3d3;
   --accent: #006dad; --name: #006dad; --head: #006dad; --head-ink: #fff; --head-dim: #cce3f1; --head-line: #005a8f;
   --field: #fff; --field-line: #005a8f; --button: #ffd343; --button-ink: #222; --mark: #fff3bf; --radius: 3px; --field-radius: 3px;
-  --sans: "Source Sans 3", "Source Sans Pro", Helvetica, Arial, sans-serif; --head-font: var(--sans); --mono: "Source Code Pro", ui-monospace, monospace; --size: 16px; }
+  --sans: "Source Sans 3", "Source Sans Pro", Helvetica, Arial, sans-serif; --head-font: var(--sans); --mono: "Source Code Pro", ui-monospace, "DejaVu Sans Mono", "Liberation Mono", monospace; --size: 16px; }
 #top { border-bottom: 0; box-shadow: 0 4px 0 #0073b7; }
 @media (prefers-color-scheme: dark) { :root { --bg: #16191d; --panel: #16191d; --ink: #dfe3e7; --dim: #a3aab2; --line: #2b3138; --accent: #5cb3f0; --name: #5cb3f0; --head: #00507f; --mark: #4a3f14; } }
