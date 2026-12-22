@@ -53,7 +53,8 @@ export const registry = {
       // a place on the map: docs.rs's search for its name (an item's page needs its module, which re-exports hide)
       const krate = name.replace(/-/g, '_');
       source.doc = { url: `https://docs.rs/${name}/${version}/`, label: 'docs.rs',
-        urlFor: sel => /^(file|dir)$/.test(sel.kind) || !/^[A-Za-z_]\w*$/.test(sel.name) ? null : `https://docs.rs/${name}/${version}/${krate}/?search=${encodeURIComponent(sel.name)}` };
+        // docs.rs has what is public: a place's search, by its name
+        urlFor: (sel, f) => /^(file|dir)$/.test(sel.kind) || !/^[A-Za-z_]\w*$/.test(sel.name) || (f && f.sig && !/^\s*(#\[[^\]]*\]\s*)*pub\b|macro_rules!/.test(f.sig)) ? null : `https://docs.rs/${name}/${version}/${krate}/?search=${encodeURIComponent(sel.name)}` };
       return source;
     },
   },

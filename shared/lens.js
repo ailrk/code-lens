@@ -88,6 +88,7 @@ function runLopan(source, texts, fail) {
   const wantsCjk = /^(zh|ja|ko)/i.test(navigator.language || '');
   let cjkFont = Promise.resolve(null);
   const dir = '/work/' + (source.name || 'package').replace(/[^\w.-]/g, '_');
+  source.dir = dir;                                   // lopan's copy, which the API pages read (shared/apidoc.js)
   window.Module = {
     canvas: $('canvas'),
     noInitialRun: true,

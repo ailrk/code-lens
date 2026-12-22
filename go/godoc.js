@@ -189,9 +189,9 @@ function pagePkg(pkg, { mod, version, all }) {
   const typeNames = new Set(types.keys());
   const sig = text => esc(text).replace(/\b([A-Z]\w*)\b/g, (n, w) => typeNames.has(w) ? `<a href="#${w}">${w}</a>` : n);
   const by = (a, b) => a.name.localeCompare(b.name);
-  const block = (d, id, title, level = 3) => `<div class="decl" id="${esc(id)}" data-place="${esc(d.path)}:${d.line}" data-path="${esc(d.path)}" data-line="${d.line}">
+  const block = (d, id, title, level = 3) => `<div class="decl${d.doc ? '' : ' nodoc'}" id="${esc(id)}" data-place="${esc(d.path)}:${d.line}" data-path="${esc(d.path)}" data-line="${d.line}">
   <h${level} class="goto" title="Show it on the map">${title}<span class="where">${esc(d.path.slice(d.path.lastIndexOf('/') + 1))}:${d.line}</span></h${level}>
-  <pre class="sig">${sig(d.text)}</pre>${d.doc ? `<div class="cmt">${comment(d.doc, anchors)}</div>` : ''}</div>`;
+  <pre class="sig">${sig(d.text)}</pre>${d.doc ? `<div class="cmt">${comment(d.doc, anchors)}</div>` : '<p class="nodoc-note">No doc comment</p>'}</div>`;
   const valueBlock = d => block(d, d.names.find(exported) || d.name, `${d.kind} ${esc(d.names.filter(exported).join(', '))}`, 4);
   const funcTitle = d => `func ${d.recv ? `(${esc(d.recv)}) ` : ''}<b>${esc(d.name)}</b>`;
   const tlist = [...types.values()].sort(by);
@@ -241,6 +241,9 @@ const CSS = `
 .godoc .sig { font-size: 13.5px; white-space: pre-wrap; }
 .godoc .sig a { color: inherit; text-decoration: underline dotted; }
 .godoc .cmt p { margin: .5em 0; }
+.godoc .decl { border-left: 3px solid transparent; padding-left: 10px; margin-left: -13px; scroll-margin-top: 12px; }
+.godoc .nodoc-note { margin: 0; font-size: 13px; color: #a0750b; display: flex; align-items: center; gap: 6px; }
+.godoc .nodoc-note::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid currentColor; }
 .godoc .dirs { font-size: 14px; display: table; }
 .godoc .dirs td:first-child { font-family: var(--mono); white-space: nowrap; padding-right: 24px; }
 .godoc details.readme-in { border: 1px solid #e6e6e6; border-radius: 6px; padding: 0 16px; margin: 16px 0; }
@@ -251,7 +254,7 @@ export function goDoc(source, header) {
   let pkgs = null;
   const all = async () => pkgs || (pkgs = await packages(source.files));
   return {
-    label: 'Docs',
+    label: 'Docs', api: true, header,
     async html(page = '') {
       const ps = await all();
       // the module's root package, else what is at its top: the README and the packages below

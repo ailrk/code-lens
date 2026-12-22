@@ -49,8 +49,16 @@ source because pkg.go.dev refuses to be framed) turns the names and files
 the map has into links that show them on the map, and scrolls to what is
 selected on the map. A registry's own page (docs.rs, Hackage, Stackage,
 javadoc.io) can't be read from here, so only the map steers it: a place
-selected on the map opens its page (docs.rs's search, the Haddock module
-at the name, the Java class).
+selected on the map opens its page (docs.rs's search for a public item,
+the Haddock module at the name, the Java class).
+
+Every language but Go also has an API tab (`shared/apidoc.js`): every
+declaration on the map, a file to a page, with its signature and doc
+comment as the source writes them (`///`, `/** */`, `-- |`, `(** *)`,
+docstrings, `@doc`…), and the ones without a doc comment marked. A pill
+above the documentation says what the link did last: what the map
+selected, that it has no doc comment, or that the tab shown doesn't have
+it (with a way to the API tab). `nix flake check` runs `test/apidoc.mjs`.
 
 ## Running it
 
@@ -110,12 +118,13 @@ shared/store.js       IndexedDB, for PyPI's list of names
 shared/recent.js      the packages opened lately
 shared/maven.js       Maven Central, for Java, Kotlin and Scala
 shared/view.js        the documentation beside the map;  link.js the two linked
+shared/apidoc.js      the API tab: declarations and doc comments, from the source
 shared/readme.js      a README page, made here
 go/godoc.js           a Go package's API page, made from its source
 <language>/<registry>.js   what site.js needs to know  (no DOM: test/ runs it in node)
 <language>/theme.css       its registry's look
 javascript/, haskell/      pages of their own (npm.css, haskell.css)
-test/live.mjs
+test/live.mjs         the registries, asked (needs the network);  apidoc.mjs offline
 ```
 
 Links open packages directly: `javascript/#react@18.2.0`,

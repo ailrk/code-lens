@@ -20,6 +20,13 @@ export function findReadme(files) {
 
 const formatOf = path => /\.(md|markdown|mdown)$/i.test(path || '') ? 'markdown' : /\.rst$/i.test(path || '') ? 'rst' : /^readme$/i.test(path || '') ? 'markdown' : 'text';
 
+// marked's parse, or null where it cannot be had
+let marked = null;
+export async function markdown() {
+  if (!marked) marked = import(MARKED).then(m => t => m.marked.parse(t, { gfm: true }), () => { marked = null; return null; });
+  return marked;
+}
+
 // text in a format: markdown → HTML; anything else, as it is
 export async function render(text, format) {
   if (format === 'markdown') { const { marked } = await import(MARKED); return marked.parse(text, { gfm: true }); }
@@ -32,9 +39,8 @@ export async function render(text, format) {
 export function readmeDoc(source, header) {
   const file = header.readme ? null : findReadme(source.files);
   return {
-    label: 'README',
+    label: 'README', header,
     html: async () => {
-      let text = null, format = 'markdown';
       const body = await readmeBody(file, header);
       return readmePage({ ...header, body: body || '<p class="none">This package has no README.</p>' });
     },
@@ -60,7 +66,7 @@ export function readmePage(h) {
   const links = (h.links || []).filter(([, u]) => u);
   return `<!doctype html><html><head><meta charset="utf-8">${h.base ? `<base href="${esc(h.base)}" target="_blank">` : '<base target="_blank">'}
 <style>
-:root { color-scheme: light; }
+:root { color-scheme: light; --mono: ${st.mono}; }
 body { margin: 0; font: 16px/1.6 ${st.font}; color: #1d1f23; background: #fff; }
 .top { border-top: ${st.top}; padding: 22px 28px 16px; border-bottom: 1px solid #e6e6e6; }
 h1.name { font-size: 26px; margin: 0; font-weight: 700; letter-spacing: -.01em; word-break: break-word; }

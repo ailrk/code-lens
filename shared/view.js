@@ -9,11 +9,14 @@
 // document), and looks again on every window resize: so whenever the panes
 // change, a resize is sent.
 //
-// source.doc: { url, label, urlFor? } | { html: async (page) => text, label, pageOf? } | null
-// (shared/link.js links it to the map, both ways)
+// source.doc: { url, label, urlFor? } | { html: async (page) => text, label, pageOf?, api? } | null
+// Beside it, unless it is one already, a tab with the API made from the
+// source (shared/apidoc.js). shared/link.js links each to the map; the pill
+// in the tabs' bar says what the link did last.
 
 import { $, esc } from './lens.js';
-import { linkDoc } from './link.js';
+import { linkDoc, isDecl, placesNow as placesOf } from './link.js';
+import { apiDoc } from './apidoc.js';
 
 const KEY = 'lens-view';
 const saved = () => { try { return { mode: 'split', ratio: 0.42, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { mode: 'split', ratio: 0.42 }; } };
@@ -25,7 +28,10 @@ const relayout = () => { cancelAnimationFrame(pending); pending = requestAnimati
 
 export function makeView(source, origin) {
   const m = $('map');
-  const doc = source.doc || null;
+  const main = source.doc || null;
+  const api = main && main.api ? null : apiDoc(source, { name: source.title, ...(main && main.header ? { style: main.header.style } : {}) });
+  const tabs = [main && { key: 'main', doc: main, label: main.label || 'Docs', title: main.url ? `${main.label}, its own page` : '' },
+    api && { key: 'api', doc: api, label: 'API', title: 'Every declaration, from the source' }].filter(Boolean);
   m.innerHTML = `
 <div id="bar">
   <a id="back" href="#" title="Another package">&larr;</a>
@@ -33,21 +39,26 @@ export function makeView(source, origin) {
   <a id="origin" target="_blank" rel="noopener" hidden>${esc(origin || 'its page')} &nearr;</a>
   <span id="note" hidden></span>
   <span class="grow"></span>
-  ${doc ? `<span class="views" role="group" aria-label="View">
-    <button type="button" data-mode="split" title="The documentation beside the map">${esc(doc.label || 'Docs')} and map</button>
+  <span class="views" role="group" aria-label="View">
+    <button type="button" data-mode="split" title="The documentation beside the map">Docs and map</button>
     <button type="button" data-mode="map" title="The map alone">Map only</button>
-  </span>` : ''}
+  </span>
 </div>
 <div id="panes">
-  ${doc ? `<section id="doc"><iframe id="docframe" title="${esc(doc.label || 'Documentation')}" referrerpolicy="no-referrer"></iframe></section>
-  <div id="split" role="separator" aria-orientation="vertical" aria-label="Move the divider" tabindex="0"></div>` : ''}
+  <section id="doc">
+    <div id="docbar">
+      <span class="doctabs" role="tablist">${tabs.map(t => `<button type="button" role="tab" data-tab="${t.key}" title="${esc(t.title)}">${esc(t.label)}</button>`).join('')}</span>
+      <span id="link" data-tone="wait" role="status" aria-live="polite"><i></i><span class="t"></span><button type="button" hidden></button></span>
+    </div>
+    ${tabs.map(t => `<iframe id="frame-${t.key}" class="docframe" title="${esc(t.label)}" referrerpolicy="no-referrer" hidden></iframe>`).join('')}
+  </section>
+  <div id="split" role="separator" aria-orientation="vertical" aria-label="Move the divider" tabindex="0"></div>
   <section id="lopanpane"><canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas></section>
 </div>`;
 
   const view = saved();
   const apply = () => {
-    const split = !!doc && view.mode === 'split';
-    m.dataset.mode = split ? 'split' : 'map';
+    m.dataset.mode = view.mode === 'split' ? 'split' : 'map';
     m.style.setProperty('--doc', `${Math.round(view.ratio * 1000) / 10}%`);
     for (const b of m.querySelectorAll('.views button')) b.setAttribute('aria-pressed', String(b.dataset.mode === m.dataset.mode));
     relayout();
@@ -55,27 +66,84 @@ export function makeView(source, origin) {
   // a narrow window starts with the map alone
   if (innerWidth < 760) view.mode = 'map';
   apply();
-  if (!doc) return;
 
-  // the documentation, loaded once it is first shown
-  const f = $('docframe');
-  const linked = linkDoc(doc, f, () => m.dataset.mode === 'split');
-  let loaded = false;
-  const load = async () => {
-    if (loaded) return;
-    loaded = true;
-    if (doc.url) { f.src = doc.url; return; }
-    // made here from untrusted text: no scripts of its own (this page reads it,
-    // to link it to the map: shared/link.js); links open a new tab
-    f.setAttribute('sandbox', 'allow-same-origin allow-popups allow-popups-to-escape-sandbox');
-    try { await linked.show(''); }
-    catch (err) { f.srcdoc = `<p style="font:14px system-ui;color:#888;padding:20px">The documentation could not be shown: ${esc(err.message)}</p>`; }
+  /* ---- the tabs, and the pill that says what the link did ---- */
+
+  let active = tabs.find(t => t.key === view.tab) || tabs[0];
+  let lastSel = null, lastResult = null;
+  const pill = $('link'), pillText = pill.querySelector('.t'), pillAct = pill.querySelector('button');
+  const code = n => `<code>${esc(n)}</code>`;
+  const say = (tone, html, act) => {
+    pill.dataset.tone = tone;
+    pillText.innerHTML = html;
+    pillAct.hidden = !act;
+    if (act) { pillAct.textContent = act.label; pillAct.onclick = act.run; }
   };
-  if (m.dataset.mode === 'split') load();
+  const toApi = api && { label: 'See API', run: () => choose(tabs.find(t => t.key === 'api')) };
+  const where = () => active.doc.label || 'docs';
+  // what the pill says: the last thing that happened, else what the link is
+  function status(r) {
+    if (r) lastResult = r;
+    r = lastResult;
+    const shown = m.dataset.mode === 'split';
+    const base = active.linked.baseline();
+    if (!r || r.state === 'quiet' || !shown) {
+      if (base === 'wait') return say('wait', 'Waiting for the map');
+      if (base === 'off') return say('off', 'Not linked to the map', toApi);
+      return say('ok', base === 'follows' ? 'Follows the map' : 'Linked to the map');
+    }
+    const f = api && isDecl(lastSel) ? api.facts(lastSel, placesOf()) : null, undocumented = !!f && !f.doc;
+    const nodoc = act => say('warn', `${code(r.name)} <span class="sep">·</span> no doc comment`, act);
+    switch (r.state) {
+      case 'sent': return say('go', `${code(r.name)} shown on the map`);
+      case 'nodoc': return nodoc();
+      case 'here': case 'url': case 'file':
+        if (undocumented) return nodoc(active.key === 'api' ? null : toApi);
+        return r.echo ? say('go', `${code(r.name)} shown on the map`) : say('ok', `${code(r.name)} from the map`);
+      case 'missing': return undocumented ? nodoc() : say('off', `${code(r.name)} isn’t in the ${esc(where())}`, active.key === 'api' ? null : toApi);
+      case 'url-none': return say(undocumented ? 'warn' : 'off', `${code(r.name)} isn\u2019t on ${esc(where())}${undocumented ? ' <span class="sep">·</span> no doc comment' : ''}`, toApi);
+    }
+  }
+
+  for (const t of tabs) {
+    t.frame = $('frame-' + t.key);
+    // made here from untrusted text: no scripts of its own (this page reads
+    // it, to link it to the map: shared/link.js); links open a new tab
+    if (!t.doc.url) t.frame.setAttribute('sandbox', 'allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+    t.linked = linkDoc(t.doc, t.frame, { isShown: () => m.dataset.mode === 'split' && active === t, report: r => { if (active === t) status(r); },
+      facts: sel => api && api.facts(sel, placesOf()) });
+  }
+
+  async function show() {
+    for (const t of tabs) {
+      t.frame.hidden = t !== active;
+      m.querySelector(`[data-tab="${t.key}"]`).setAttribute('aria-selected', String(t === active));
+    }
+    if (m.dataset.mode !== 'split') return;
+    try { await active.linked.refresh(); }
+    catch (err) { active.frame.srcdoc = `<p style="font:14px system-ui;color:#888;padding:20px">The documentation could not be shown: ${esc(err.message)}</p>`; }
+    lastResult = null;
+    status(lastSel ? await active.linked.follow(lastSel) : null);
+  }
+  function choose(t) {
+    if (!t || t === active) return;
+    active = t; view.tab = t.key; save(view);
+    show();
+  }
+  m.querySelector('.doctabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) choose(tabs.find(t => t.key === b.dataset.tab)); });
+  m.querySelector('.doctabs').classList.toggle('single', tabs.length < 2);
+  status(null);
+  show();
+
+  addEventListener('lopan-select', async e => {
+    lastSel = e.detail && e.detail.id ? e.detail : null;
+    if (!lastSel || m.dataset.mode !== 'split') return;
+    status(await active.linked.follow(lastSel));
+  });
 
   for (const b of m.querySelectorAll('.views button')) b.addEventListener('click', () => {
     view.mode = b.dataset.mode; save(view); apply();
-    if (view.mode === 'split') load();
+    if (view.mode === 'split') show();
     $('canvas').focus();
   });
 

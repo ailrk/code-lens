@@ -108,6 +108,13 @@
         };
       });
 
+      # nix flake check: the API pages' reading of doc comments (test/apidoc.mjs, offline)
+      checks = forAll (pkgs: {
+        apidoc = pkgs.runCommand "code-lens-apidoc" { } ''
+          cd ${src} && ${pkgs.nodejs}/bin/node test/apidoc.mjs && touch $out
+        '';
+      });
+
       devShells = forAll (pkgs: {
         default = pkgs.mkShell { packages = [ pkgs.python3 pkgs.nodejs pkgs.just ]; };
       });
