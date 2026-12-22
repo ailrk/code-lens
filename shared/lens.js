@@ -17,8 +17,8 @@ export const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': 
 // an error whose message is meant for the reader, as it is
 export class LensError extends Error {}
 
-// lopan, next to the page: each language's site has a build with the grammars it needs
-const lopanAt = () => new URL('lopan/', location.href.replace(/[#?].*$/, '')).href;
+// lopan, shared by every language's page: one directory up
+const lopanAt = () => new URL('../lopan/', location.href.replace(/[#?].*$/, '')).href;
 
 export function progress(stage, part, detail) {
   $('progress').hidden = false;
@@ -106,6 +106,21 @@ function runLopan(source, texts, fail) {
       const FS = Module.FS;
       const cjk = await cjkFont;
       if (cjk) FS.writeFile('/lang/fonts/fallback.ttc', new Uint8Array(cjk));
+      // the grammars of the languages the package has, and no others: each is a
+      // module of its own (lopan/grammars/NAME.so), which lopan-ts opens as
+      // /lang/NAME.so (lang/frontends says which language is whose)
+      const byExt = {};
+      for (const line of FS.readFile('/lang/frontends', { encoding: 'utf8' }).split('\n')) {
+        const w = line.trim().split(/\s+/), at = w.indexOf('lopan-ts');
+        if (w[0] && !w[0].startsWith('#') && at > 0 && w[at + 1]) byExt[w[0]] = w[at + 1];
+      }
+      const want = new Set();
+      for (const f of source.files) { const m = /\.([^./]+)$/.exec(f.path); if (m && byExt[m[1]]) want.add(byExt[m[1]]); }
+      if (want.size) progress('Fetching the grammars', 0.91, [...want].join(', '));
+      await Promise.all([...want].map(g => new Promise(done => {
+        FS.createPreloadedFile('/lang', g + '.so', lopanAt() + 'grammars/' + g + '.so' + build, true, false, done,
+                               () => { console.warn('lopan: no grammar for ' + g + ': its files show as text'); done(); });
+      })));
       progress('Mapping', 0.92, `${texts.filter(t => t != null).length} files`);
       source.files.forEach((f, i) => {
         const path = dir + '/' + f.path;

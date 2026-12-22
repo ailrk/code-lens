@@ -13,68 +13,32 @@
       forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
       src = nixpkgs.lib.cleanSource ./.;
 
-      # One directory per language, each a static site of its own, and the
-      # grammars its lopan reads: each site gets a WebAssembly build with just
-      # those, since every grammar adds to the download (C# alone is 3 MB).
-      # A grammar here that lopan's own web build lacks is one its desktop
-      # program reads (lang/*.scm), built in below.
-      sites = {
-        haskell = [ "haskell" "c" ];                   # and C, for cbits
-        javascript = [ "javascript" "typescript" "tsx" ];
-        python = [ "python" "c" "cpp" ];               # and the C extensions
-        rust = [ "rust" "c" ];
-        go = [ "go" "c" ];
-        ruby = [ "ruby" "c" ];
-        java = [ "java" "kotlin" "scala" ];            # Maven Central is all three
-        ocaml = [ "ocaml" "ocaml_interface" "c" ];
-        elixir = [ "elixir" ];
-        clojure = [ "clojure" "java" ];
-        php = [ "php" "javascript" ];
-        csharp = [ "c_sharp" ];
-        c = [ "c" "cpp" "bash" ];
-      };
-      languages = builtins.attrNames sites;
-      everyGrammar = nixpkgs.lib.unique (builtins.concatLists (builtins.attrValues sites));
+      # one directory per language, each a static site of its own. They
+      # share one lopan (lopan/ at the top): its WebAssembly reads every
+      # language lopan's desktop program reads, each grammar a module of its
+      # own, fetched only for a package that has that language.
+      languages = [ "haskell" "javascript" "python" "rust" "go" "ruby" "java" "ocaml" "elixir" "clojure" "php" "csharp" "c" ];
     in
     {
       packages = forAll (pkgs:
         let
           lib = pkgs.lib;
           system = pkgs.stdenv.hostPlatform.system;
-          # a grammar's nixpkgs package: tsx is in typescript's, ocaml_interface in ocaml's
-          pkgOf = l: { tsx = "typescript"; ocaml_interface = "ocaml"; c_sharp = "c-sharp"; }.${l} or l;
-          # lopan's web build, reading these languages. Its build.sh finds a
-          # grammar's parser at <package>/src; those kept deeper are told
-          # where here.
-          lopanFor = grammars: lopan.packages.${system}.web.overrideAttrs (old: {
-            WASM_GRAMMARS = builtins.concatStringsSep " " grammars;
-            postPatch = (old.postPatch or "") + ''
-              sed -i 's|^\( *\)tsx) .*|&\n\1ocaml) pkg=ocaml sub=grammars/ocaml/src ;;\n\1ocaml_interface) pkg=ocaml sub=grammars/interface/src ;;\n\1php) pkg=php sub=php/src ;;|' wasm/build.sh
-              grep -q 'grammars/interface/src' wasm/build.sh
-            '';
-          } // builtins.listToAttrs (map (l: {
-            name = "GRAMMAR_SRC_${builtins.replaceStrings [ "-" ] [ "_" ] (pkgOf l)}";
-            value = pkgs.tree-sitter-grammars."tree-sitter-${pkgOf l}".src;
-          }) (lib.unique (map (l: if l == "tsx" then "typescript" else l) grammars))));
-          lopanAll = lopanFor everyGrammar;
-          # some languages' sites, with what they share, each with its lopan beside it
+          lopanWeb = lopan.packages.${system}.web;
+          # some languages' sites, with what they share and lopan
           # every script and stylesheet is asked for under the sources' hash
           # (?v=…), so a browser that kept an older file never puts it
           # together with a newer page
           stamp = builtins.substring 0 12 (builtins.hashString "sha256" "${src}");
           site = name: langs: pkgs.runCommand "code-lens-${name}" { nativeBuildInputs = [ pkgs.perl ]; } ''
-            mkdir -p $out/shared
+            mkdir -p $out/shared $out/lopan
             cp ${src}/index.html $out/
             cp ${src}/shared/* $out/shared/
-            cp ${lopanAll}/src/source.js $out/shared/source.js
-            ${lib.concatMapStringsSep "\n" (l: ''
-              cp -r ${src}/${l} $out/${l}
-              chmod u+w $out/${l}
-              mkdir -p $out/${l}/lopan
-              cp ${lopanFor sites.${l}}/lopan/* $out/${l}/lopan/
-            '') langs}
+            cp ${lopanWeb}/src/source.js $out/shared/source.js
+            cp -r ${lopanWeb}/lopan/. $out/lopan/
+            ${lib.concatMapStringsSep "\n" (l: "cp -r ${src}/${l} $out/${l}") langs}
             chmod -R u+w $out
-            find $out -path '*/lopan' -prune -o \( -name '*.js' -o -name '*.html' \) -type f -print | xargs perl -pi -e '
+            find $out -path $out/lopan -prune -o \( -name '*.js' -o -name '*.html' \) -type f -print | xargs perl -pi -e '
               s{(["\x27])(\.\.?/[^"\x27?#]+\.(?:js|css))\1}{$1$2?v=${stamp}$1}g;
               s{((?:src|href)=")((?!https?:|//)[^"?#:]+\.(?:js|css))"}{$1$2?v=${stamp}"}g;
             '
@@ -84,8 +48,7 @@
         lib.genAttrs languages (l: site l [ l ]) // {
           # nix build: every language, behind one first page
           default = site "all" languages;
-          # lopan with every grammar (nix run .#dev serves it for every page)
-          lopan-web = lopanAll;
+          lopan-web = lopanWeb;
         });
 
       apps = forAll (pkgs:
@@ -120,13 +83,13 @@
           ''}";
         };
         # nix run .#dev: this directory as it is, served, so an edit shows on
-        # reload. lopan (with every grammar) is linked into each language's
-        # directory, and its reader into shared/ (all in .gitignore).
+        # reload. lopan is linked in (lopan/, and its reader as
+        # shared/source.js: both in .gitignore).
         dev = {
           type = "app";
           program = "${pkgs.writeShellScript "code-lens-dev" ''
             [ -f flake.nix ] && [ -d shared ] || { echo "run this at the top of code-lens" >&2; exit 1; }
-            for l in ${builtins.concatStringsSep " " languages}; do ln -sfn ${web}/lopan $l/lopan; done
+            ln -sfn ${web}/lopan lopan
             ln -sf ${web}/src/source.js shared/source.js
             echo "code-lens (this directory) on http://localhost:''${1:-8000}"
             # never cached, so an edit is what the next reload gets

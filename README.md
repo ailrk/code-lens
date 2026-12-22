@@ -58,22 +58,25 @@ nix run .#dev             # serve this directory as it is: edits show on reload
 nix run .#test            # ask the real registries what the pages ask (needs the network)
 ```
 
-lopan comes in through the flake (`inputs.lopan`). Each language's site
-gets its own build of lopan's WebAssembly, with only the grammars that
-language's packages need (`sites` in `flake.nix`: Haskell and C for its
-`cbits`, Java, Kotlin and Scala for Maven Central, …): every grammar adds to
-the download, and all of them together make a 36 MB module. Some of those
-grammars (OCaml, Elixir, Clojure, PHP, C#, Kotlin, Scala) are ones lopan's
-desktop program reads but its own web build leaves out; the flake builds
-them in. The site also takes lopan's GitHub reader, `shared/source.js`.
+lopan comes in through the flake (`inputs.lopan`): its web build, which
+reads every language lopan's desktop program reads, each grammar a module
+of its own (`lopan/grammars/`) that a page fetches only for a package with
+that language. Every site shares that one build at `lopan/`, and lopan's
+GitHub reader at `shared/source.js`. `nix run .#dev` links both into this
+directory (they are in `.gitignore`). To change which lopan you get, run
+`nix flake update lopan`, or for a local checkout,
+`nix build --override-input lopan path:../lopan`.
 
-`nix run .#dev` links one lopan with every grammar into each language's
-directory, and `nix run .#test` links the reader; those links are in
-`.gitignore`. To change which lopan you get, run `nix flake update lopan`,
-or for a local checkout, `nix build --override-input lopan path:../lopan`.
+lopan's WebAssembly build takes a lot of memory: `just` builds with
+`--max-jobs 1 --cores 2`.
 
-Building all thirteen modules takes a lot of memory. To build them one at a
-time: `nix build --max-jobs 1 --cores 2`.
+## GitHub Pages
+
+`.github/workflows/pages.yml` builds the site with `nix build` on every push
+to `master` (or by hand, from the Actions tab) and publishes `result/`. In
+the repository's settings, under Pages, set the source to GitHub Actions.
+Every path in the site is relative, so it works under
+`https://<user>.github.io/code-lens/` as it does at a domain's root.
 
 ## Layout
 
@@ -163,6 +166,6 @@ Make a directory with a registry module that exports `registry` (what
 `{ name, title, link, notes, files: [{ path, size, read }] }`), a
 `main.js` that calls `site(registry)`, a `theme.css` in the registry's look
 over `shared/registry.css`, and an `index.html` that links them (copy one).
-Add the directory to `sites` in `flake.nix` with the grammars it needs (any
-that lopan's desktop program reads), a card to `index.html`, and a test to
-`test/live.mjs`.
+Add the directory to `languages` in `flake.nix`, a card to `index.html`,
+and a test to `test/live.mjs`. Any language lopan reads works; its grammar
+is fetched when a package needs it.

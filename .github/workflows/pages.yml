@@ -1,0 +1,42 @@
+# code-lens on GitHub Pages: every language's site, built by nix (`nix build`),
+# as anyone can build it, on each push to master (or by hand, from the
+# Actions tab). In the repository's settings, Pages takes its source from
+# GitHub Actions.
+name: pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      # one job at a time: lopan's WebAssembly build is heavy on memory
+      - run: nix build --max-jobs 1 -L
+      - run: cp -rL result public
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
