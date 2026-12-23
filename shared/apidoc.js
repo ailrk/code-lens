@@ -84,6 +84,7 @@ const BOILER = /copyright|licen[cs]e|SPDX|all rights reserved/i;
 function commentDown(lines, i, st) {
   if (!st) return null;
   const t = (lines[i] || '').trim();
+  if (t.startsWith('{-#')) return null;                  // a pragma, not a comment
   const b = st.block && st.block.find(([o]) => t.startsWith(o));
   if (b) {
     let j = i;
@@ -269,7 +270,7 @@ export function apiDoc(source, header) {
     const row = p => {
       const list = x.files.get(p), n = count(list, () => 1), k = cov ? count(list, d => about(d).doc ? 1 : 0) : 0;
       const cut = p.lastIndexOf('/') + 1;
-      return `<a class="file" data-page="f:${esc(p)}" href="#"><span class="path"><span class="dir">${esc(p.slice(0, cut))}</span>${esc(p.slice(cut))}</span>
+      return `<a class="file" data-page="f:${esc(p)}" href="#"><span class="path"><span class="dir">${esc(p.slice(0, cut))}</span><span class="base">${esc(p.slice(cut))}</span></span>
 ${cov ? `<span class="cov" title="${k} of ${n} have a doc comment"><i style="width:${n ? Math.round(100 * k / n) : 0}%"></i></span>` : ''}<span class="n">${n}</span></a>`;
     };
     const all = lib.length ? lib : other;
@@ -286,10 +287,20 @@ ${lib.length && other.length ? `<details class="other"><summary>Tests, examples 
     const lines = linesOf(path), st = styleOf(path);
     // the file's own doc: a comment, or Python's docstring, at its top
     let top = 0;
-    while (top < lines.length && (/^#!|coding[:=]/.test(lines[top]) || !lines[top].trim())) top++;
+    // past #!, coding lines, blank lines and Haskell's pragmas ({-# LANGUAGE … #-}, maybe over lines)
+    const skip = () => {
+      for (;;) {
+        const t = (lines[top] || '').trim();
+        if (top >= lines.length) return;
+        if (/^#!|coding[:=]/.test(t) || !t) { top++; continue; }
+        if (t.startsWith('{-#')) { while (top < lines.length && !lines[top].includes('#-}')) top++; top++; continue; }
+        return;
+      }
+    };
+    skip();
     let modDoc = '';
     const py = /\.pyi?$/.test(path);
-    for (let tries = 0; tries < 3 && top < lines.length; tries++) {
+    for (let tries = 0; tries < 3 && (skip(), top < lines.length); tries++) {
       const c = py && /^[rRuU]?("""|''')/.test(lines[top].trim()) ? { text: docstring(['x:', ...lines.slice(top)], 0, lines.length, path), end: -1 } : commentDown(lines, top, st);
       if (!c) break;
       if (list[0] && c.end >= list[0].line0 - 1) break;     // the first declaration's own
@@ -373,11 +384,12 @@ const CSS = `
 .api { --k-type: #7c3aed; --k-fn: #2563eb; --k-proof: #0f8a5f; --k-val: #6b7079; }
 .api .lead { color: #4b5058; font-size: 15px; margin: 18px 0 14px; }
 .api .lead b { color: #1d1f23; }
-.api .files { display: grid; gap: 1px; background: #eceef1; border: 1px solid #eceef1; border-radius: 6px; overflow: hidden; }
+.api .files { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; background: #eceef1; border: 1px solid #eceef1; border-radius: 6px; overflow: hidden; }
 .api .file { display: flex; align-items: center; gap: 12px; padding: 7px 12px; background: #fff; text-decoration: none; color: #1d1f23; font: 13.5px var(--mono, ui-monospace, monospace); }
 .api .file:hover { background: #f6f7f9; }
-.api .file .path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.api .dir { color: #8b9099; }
+.api .file .path { flex: 1; min-width: 0; display: flex; white-space: nowrap; }
+.api .dir { color: #8b9099; min-width: 1.5em; overflow: hidden; text-overflow: ellipsis; }
+.api .file .base { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .api .cov { flex: none; width: 56px; height: 5px; border-radius: 3px; background: #f0d9a8; overflow: hidden; }
 .api .cov i { display: block; height: 100%; background: #3aa76d; }
 .api .n { flex: none; min-width: 2.5em; text-align: right; color: #8b9099; font: 12px system-ui, sans-serif; }
@@ -397,14 +409,14 @@ const CSS = `
 .api .decl.lv2 { margin-left: 18px; padding-left: 12px; border-top-style: dashed; }
 .api .decl.lv3 { margin-left: 36px; padding-left: 12px; border-top-style: dashed; }
 .api .decl h3 { font: 600 15px/1.4 system-ui, sans-serif; margin: 0 0 6px; display: flex; gap: 8px; align-items: baseline; }
-.api .decl h3 .name { font: 600 15px var(--mono, ui-monospace, monospace); background: none; padding: 0; }
+.api .decl h3 .name { font: 600 15px var(--mono, ui-monospace, monospace); background: none; padding: 0; min-width: 0; overflow-wrap: anywhere; }
 .api .decl h3 .q { color: #8b9099; font-weight: 400; }
 .api .decl h3:hover .name b { text-decoration: underline; }
 .api .kind { flex: none; font: 600 10.5px/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .04em; padding: 3px 5px; border-radius: 3px; color: var(--k-val); background: color-mix(in srgb, var(--k-val) 12%, transparent); position: relative; top: -1px; }
 .api .k-type { color: var(--k-type); background: color-mix(in srgb, var(--k-type) 11%, transparent); }
 .api .k-fn { color: var(--k-fn); background: color-mix(in srgb, var(--k-fn) 10%, transparent); }
 .api .k-proof { color: var(--k-proof); background: color-mix(in srgb, var(--k-proof) 11%, transparent); }
-.api .where { margin-left: auto; font: 12px system-ui, sans-serif; color: #a0a4ab; }
+.api .where { flex: none; margin-left: auto; font: 12px system-ui, sans-serif; color: #a0a4ab; }
 .api .where::before { content: "line "; }
 .api pre.sig { margin: 0 0 8px; padding: 8px 12px; font-size: 13px; white-space: pre-wrap; word-break: break-word; }
 .api .doc { font-size: 15px; }

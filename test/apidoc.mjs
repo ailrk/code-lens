@@ -32,6 +32,10 @@ where
 -- > splitOn ".." "a..b"
 splitOn :: Eq a => [a] -> [a] -> [[a]]
 splitOn = undefined`, [[4, 5, 'Split on the given sublist.\n\n> splitOn ".." "a..b"', 'splitOn :: Eq a => [a] -> [a] -> [[a]]']]],
+  ['c2.hs', `{-# LANGUAGE CPP #-}
+{-# INLINE f #-}
+f :: Int
+f = 1`, [[3, 4, '', 'f :: Int']]],
   ['d.mli', `val app : ('a -> 'b) t -> 'a t -> 'b t
 (** [app f v] applies [f] to [v]. *)`, [[1, 1, '[app f v] applies [f] to [v].', "val app : ('a -> 'b) t -> 'a t -> 'b t"]]],
   ['e.py', `def k(a, b):
